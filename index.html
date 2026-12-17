@@ -297,10 +297,10 @@
     <div class="defaults">
       <label class="field">產地（H）<input id="defOrigin" placeholder="例：台灣"></label>
       <label class="field">品牌（I）<input id="defBrand" placeholder="例：咬獸"></label>
-      <label class="field">系列（J）<input id="defSeries" placeholder="可不填，總表會自己判斷"></label>
+      <label class="field">系列（J）<input id="defSeries" placeholder="例：咬獸咬肉乾（不填就留空）"></label>
       <button id="btnApplyDefaults" class="btn">幫每項商品填上</button>
     </div>
-    <p class="note">只會帶入有填的欄位，沒填的就維持原樣，不會幫你亂猜。系列不填的話，總表會自己判斷。注意：有填的欄位會把下面表格同一欄的內容全部換掉，包括你手動改過的。</p>
+    <p class="note">只會帶入有填的欄位，沒填的就維持原樣，不會幫你亂猜。報價單沒有系列，所以系列只看這一格：有填就帶入，沒填就留空。注意：有填的欄位會把下面表格同一欄的內容全部換掉，包括你手動改過的。</p>
   </div>
 </section>
 
@@ -597,7 +597,7 @@ function applyDefaultsToRow(r) {
   const origin = $("defOrigin").value.trim();
   const brand = $("defBrand").value.trim();
   const series = $("defSeries").value.trim();
-  // 只帶入有填的值；空白就保留表格原本的內容（系列空白時交給總表自行判斷）
+  // 只帶入有填的值；空白就保留表格原本的內容（報價單沒有系列，J 欄只來自這裡）
   if (origin) r[idxOf("origin")] = origin;
   if (brand) r[idxOf("brand")] = brand;
   if (series) r[idxOf("series")] = series;
