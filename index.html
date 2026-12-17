@@ -106,12 +106,15 @@
 
   /* 補全／檢視 */
   .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 14px; margin-bottom: 14px; }
+  .preview-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .seg { display: inline-flex; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; }
   .seg button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
   .seg button small { font-weight: 400; }
   .seg button[aria-pressed=true] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
   .seg button[aria-pressed=true] svg { color: var(--brand); }
   .seg svg { width: 22px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .preview-width { display: inline-flex; align-items: center; gap: 8px; padding-inline: 12px; white-space: nowrap; }
+  .preview-width[aria-pressed=true] { border-color: var(--brand); background: var(--tint); color: var(--tint-ink); }
   .meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); align-items: center; }
   .key::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--line); }
   .key.k-manual::before { background: var(--tint-head); border-color: var(--brand); }
@@ -122,6 +125,9 @@
   .todo.done { color: var(--muted); background: var(--soft); border-color: var(--line); font-weight: 400; }
 
   .table-wrap { overflow: auto; max-height: 64vh; border: 1px solid var(--line); border-radius: 12px; }
+  .preview-section[data-wide] { padding-inline: clamp(8px, 1.25vw, 24px); }
+  .preview-section[data-wide] > .wrap { max-width: none; padding-inline: clamp(12px, 1.5vw, 24px); }
+  .preview-section[data-wide] table { width: 100%; }
   table { border-collapse: separate; border-spacing: 0; font-size: 13px; white-space: nowrap; }
   th, td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0; background: var(--bg); }
   thead { position: sticky; top: 0; z-index: 2; }
@@ -148,18 +154,31 @@
   table.compact .nc { display: none; }
   .empty { padding: 40px 16px; text-align: center; color: var(--muted); background: var(--soft); border-radius: 12px; }
 
-  /* 複製 */
-  .copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; align-items: start; }
-  @media (max-width: 860px) { .copy { grid-template-columns: minmax(0, 1fr); } }
-  .copy-all { display: flex; flex-direction: column; gap: 8px; }
-  .copy-all .btn { min-height: 56px; font-size: 17px; }
-  #btnExport { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; }
-  #btnExport .ico { color: var(--brand); }
-  .groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-  .grp { display: flex; align-items: center; gap: 12px; text-align: left; min-height: 56px; padding: 8px 14px; font-weight: 400; }
+  /* 複製與匯出 */
+  .output-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+  .output-status { color: var(--muted); font-size: 13px; }
+  .output .lead strong { color: var(--ink); font-weight: 600; }
+  .output kbd { color: var(--ink); white-space: nowrap; font: 600 13px var(--display); }
+  .copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: 14px; }
+  .copy-panel { padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
+  .copy-all { background: var(--soft); }
+  .output h3 { margin: 0; font-size: 15px; line-height: 1.4; }
+  .output .note { margin: 4px 0 0; }
+  .copy-all .btn { width: 100%; margin-top: 12px; }
+  .copy-all .copy-warning { margin-top: 10px; color: var(--tint-ink); }
+  .output-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .output-action .ico { width: 18px; height: 18px; }
+  .groups { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .grp { flex: 1 1 max(28%, 134px); display: grid; align-content: start; justify-items: start; gap: 4px; min-height: 62px; padding: 8px 10px; text-align: left; font-size: 13px; font-weight: 400; }
   .grp:hover:not(:disabled) { border-color: var(--brand); background: var(--tint); }
-  .grp .cols { font: 700 15px var(--display); min-width: 52px; color: var(--tint-ink); }
-  .grp span:last-child { font-size: 14px; }
+  .grp .cols { padding: 2px 6px; border-radius: 5px; background: var(--tint); color: var(--tint-ink); font: 700 13px/1.2 var(--display); }
+  .output .btn:disabled { opacity: 1; background: var(--soft); color: var(--muted); border-color: var(--line); box-shadow: none; }
+  .copy-all .btn:disabled, .grp:disabled .cols { background: var(--bg); color: var(--muted); }
+  .output-export { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  #btnExport .ico { color: var(--tint-ink); }
+  #btnExport:disabled .ico { color: inherit; }
+  @media (max-width: 800px) { .copy { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { #btnExport { width: 100%; } }
 
   /* 頁尾：工具資訊 */
   footer.band { padding-block: 4px 40px; }
@@ -282,21 +301,27 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band preview-section" id="previewSection" aria-labelledby="previewTitle">
   <div class="wrap">
     <div class="bar">
       <div>
-        <h2>補全與檢視</h2>
+        <h2 id="previewTitle">補全與檢視</h2>
         <p class="lead" style="margin-bottom:0">先在「補全」只看需要填的欄位，填完切到「檢視」核對完整 34 欄。</p>
       </div>
-      <div class="seg" role="group" aria-label="表格顯示方式">
-        <button id="btnCompact" type="button" aria-pressed="true">
-          <svg viewBox="0 0 22 14"><path d="M1 7h7M5 3.5 8.5 7 5 10.5M21 7h-7M17 3.5 13.5 7 17 10.5M11 1v12"/></svg>
-          補全 <small id="lblCompact"></small>
-        </button>
-        <button id="btnExpand" type="button" aria-pressed="false">
-          <svg viewBox="0 0 22 14"><path d="M1 7h20M4.5 3.5 1 7l3.5 3.5M17.5 3.5 21 7l-3.5 3.5"/></svg>
-          檢視 <small id="lblExpand"></small>
+      <div class="preview-actions">
+        <div class="seg" role="group" aria-label="表格顯示方式">
+          <button id="btnCompact" type="button" aria-pressed="true">
+            <svg viewBox="0 0 22 14"><path d="M1 7h7M5 3.5 8.5 7 5 10.5M21 7h-7M17 3.5 13.5 7 17 10.5M11 1v12"/></svg>
+            補全 <small id="lblCompact"></small>
+          </button>
+          <button id="btnExpand" type="button" aria-pressed="false">
+            <svg viewBox="0 0 22 14"><path d="M1 7h20M4.5 3.5 1 7l3.5 3.5M17.5 3.5 21 7l-3.5 3.5"/></svg>
+            檢視 <small id="lblExpand"></small>
+          </button>
+        </div>
+        <button class="btn preview-width" id="btnPreviewWidth" type="button" aria-controls="previewSection" aria-pressed="false" title="展開至視窗寬度">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14m18-14v14M7 12h10m-7-3-3 3 3 3m4-6 3 3-3 3"/></svg>
+          全寬
         </button>
       </div>
     </div>
@@ -312,21 +337,38 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band output" aria-labelledby="outputTitle">
   <div class="wrap">
-    <h2>複製到「2026/1/1啟用 新宜加門市蝦皮總表」</h2>
-    <p class="lead">在 Google Sheet 點選起始欄的儲存格，再按 Ctrl+V。只複製資料列，不含標頭。</p>
+    <div class="output-heading">
+      <h2 id="outputTitle">複製與匯出</h2>
+      <span class="output-status" id="outputStatus">匯入報價單後可複製或匯出</span>
+    </div>
+    <p class="lead">在 <strong>2026/1/1啟用 新宜加門市蝦皮總表</strong> 選取起始欄的儲存格，按 <kbd>Ctrl+V</kbd> 貼上資料列。複製內容不含標頭。</p>
     <div class="copy">
-      <div class="copy-all">
-        <button class="btn main" data-copy="all">複製全部 A–AH</button>
-        <span class="note" style="margin:0">貼在新商品列的 A 欄。會覆蓋該列原有的下拉選單，已設好格式的列請改用右側分段複製。</span>
-        <button class="btn" id="btnExport" type="button">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
-          匯出整理後的 xlsx
+      <div class="copy-panel copy-all">
+        <h3>整列複製</h3>
+        <p class="note" id="copyAllNote">貼在新商品列的 A 欄。</p>
+        <button class="btn main output-action" data-copy="all" type="button" aria-describedby="copyAllNote copyAllWarning" disabled>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/></svg>
+          複製全部 A–AH
         </button>
-        <span class="note" style="margin:0">含英文、中文兩列標頭，A–AH 共 34 欄。條碼存成文字，價格存成數字。</span>
+        <p class="note copy-warning" id="copyAllWarning">整列貼上會覆蓋原有的下拉選單。已設好格式的列請用分段複製。</p>
       </div>
-      <div class="groups" id="copyGroups"></div>
+      <div class="copy-panel">
+        <h3 id="copyGroupsTitle">分段複製</h3>
+        <p class="note" id="copyGroupsNote">選取要更新的欄位範圍，保留其餘欄位的設定。</p>
+        <div class="groups" id="copyGroups" role="group" aria-labelledby="copyGroupsTitle" aria-describedby="copyGroupsNote"></div>
+      </div>
+    </div>
+    <div class="output-export">
+      <div>
+        <h3>Excel 檔案</h3>
+        <p class="note" id="exportNote">含英文、中文兩列標頭及 34 欄。條碼存成文字，價格存成數字。</p>
+      </div>
+      <button class="btn output-action" id="btnExport" type="button" aria-describedby="exportNote" disabled>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
+        匯出 .xlsx
+      </button>
     </div>
   </div>
 </section>
@@ -679,6 +721,7 @@ function renderTable() {
   $("preview").parentElement.hidden = !has;
   $("emptyNote").hidden = has;
   document.querySelectorAll("[data-copy], #copyGroups button, #btnExport").forEach((b) => (b.disabled = !has));
+  $("outputStatus").textContent = has ? `可輸出 ${rows.length} 筆商品` : "匯入報價單後可複製或匯出";
   updateCompactUI();
   updateTodo();
 }
@@ -710,6 +753,20 @@ $("lblCompact").textContent = `${COMPACT_FIELDS.length} 欄`;
 $("lblExpand").textContent = `${TARGET_HEADERS.length} 欄`;
 $("btnCompact").addEventListener("click", () => { compact = true; updateCompactUI(); });
 $("btnExpand").addEventListener("click", () => { compact = false; updateCompactUI(); });
+
+const previewSection = $("previewSection");
+const previewWidthButton = $("btnPreviewWidth");
+function setPreviewWide(wide) {
+  previewSection.toggleAttribute("data-wide", wide);
+  previewWidthButton.setAttribute("aria-pressed", String(wide));
+  previewWidthButton.title = wide ? "還原標準寬度" : "展開至視窗寬度";
+}
+try { setPreviewWide(localStorage.getItem("quotePreviewWide") === "true"); } catch {}
+previewWidthButton.addEventListener("click", () => {
+  const wide = !previewSection.hasAttribute("data-wide");
+  setPreviewWide(wide);
+  try { localStorage.setItem("quotePreviewWide", String(wide)); } catch {}
+});
 
 $("preview").addEventListener("input", (e) => {
   const t = e.target;
