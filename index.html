@@ -297,10 +297,10 @@
     <div class="defaults">
       <label class="field">產地（H）<input id="defOrigin" placeholder="例：台灣"></label>
       <label class="field">品牌（I）<input id="defBrand" placeholder="例：咬獸"></label>
-      <label class="field">系列（J）<input id="defSeries" placeholder="例：咬獸咬肉乾"></label>
+      <label class="field">系列（J）<input id="defSeries" placeholder="可不填，總表會自己判斷"></label>
       <button id="btnApplyDefaults" class="btn">幫每項商品填上</button>
     </div>
-    <p class="note">沒填的欄位不會幫你亂猜，可以到下面表格一項一項填。注意：按下按鈕後，表格裡的產地、品牌、系列都會換成這裡的內容，你之前手動改過的也會被蓋掉。</p>
+    <p class="note">只會帶入有填的欄位，沒填的就維持原樣，不會幫你亂猜。系列不填的話，總表會自己判斷。注意：有填的欄位會把下面表格同一欄的內容全部換掉，包括你手動改過的。</p>
   </div>
 </section>
 
@@ -597,9 +597,10 @@ function applyDefaultsToRow(r) {
   const origin = $("defOrigin").value.trim();
   const brand = $("defBrand").value.trim();
   const series = $("defSeries").value.trim();
-  r[idxOf("origin")] = origin;
-  r[idxOf("brand")] = brand;
-  r[idxOf("series")] = series;
+  // 只帶入有填的值；空白就保留表格原本的內容（系列空白時交給總表自行判斷）
+  if (origin) r[idxOf("origin")] = origin;
+  if (brand) r[idxOf("brand")] = brand;
+  if (series) r[idxOf("series")] = series;
 }
 
 function convertMatrix(matrix, sourceLabel) {
@@ -694,6 +695,7 @@ dz.addEventListener("drop", (e) => handleFile(e.dataTransfer.files[0]));
 
 $("btnApplyDefaults").addEventListener("click", () => {
   if (!rows.length) { toast("請先放入報價單"); return; }
+  if (!["defOrigin", "defBrand", "defSeries"].some((id) => $(id).value.trim())) { toast("請先在上面填至少一個欄位"); return; }
   rows.forEach(applyDefaultsToRow);
   renderTable();
   scheduleSave();
