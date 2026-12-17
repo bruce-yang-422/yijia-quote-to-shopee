@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>報價單轉蝦皮總表</title>
+<script>try{var t=localStorage.getItem("quoteTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light dark;
+    /* 底色：冷調中性灰白，避免暖褐感 */
+    --page: light-dark(#f5f6f8, #0e0f11);
+    --bg:   light-dark(#ffffff, #17181b);
+    --soft: light-dark(#f4f5f7, #1f2125);
+    --line: light-dark(#e5e7eb, #2b2d31);
+    --ink:  light-dark(#15171a, #f2f3f5);
+    --muted: light-dark(#5f6368, #9aa0a6);          /* 6.1:1 ／ 6.6:1 */
+    /* 品牌色：宜加 logo 橘、蝦皮橘（只做裝飾、大字、圖示） */
+    --brand2: light-dark(#dd7622, #ef8a3a);
+    --brand:  light-dark(#ee4d2d, #ff6a47);
+    /* 按鈕：飽和的深蝦皮橘＋白字 4.8:1 ／ 暗色亮橘＋深字 6.4:1 */
+    --btn:    light-dark(#d23c1c, #ff6a47);
+    --btn-on: light-dark(#ffffff, #1a1410);
+    /* 淡橘底（人工填寫欄等）與其上的文字 ≥ 5:1 */
+    --tint:      light-dark(#fff2ee, #2a1611);
+    --tint-head: light-dark(#ffe3db, #47221a);
+    --tint-ink:  light-dark(#b3321a, #ffab96);
+    --err: light-dark(#b3261e, #ff8a80);
+    --shadow: light-dark(0 1px 2px rgb(16 24 40 / .05), 0 1px 2px rgb(0 0 0 / .4));
+    --sans: "Inter", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    --display: "Space Grotesk", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  }
+  :root[data-theme=light] { color-scheme: light; }
+  :root[data-theme=dark] { color-scheme: dark; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 var(--sans); overflow-x: clip; }
+  .band { padding-inline: max(4vw, 16px); }
+  .wrap { max-width: 1240px; margin-inline: auto; }
+  section.band { padding-block: 8px; }
+  header + section.band { padding-top: 24px; }
+  section.band:last-of-type { padding-bottom: 56px; }
+  section.band > .wrap { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: clamp(20px, 3vw, 32px); box-shadow: var(--shadow); }
+  h1, h2 { font-family: var(--display); line-height: 1.1; margin: 0; }
+  h1 { font-size: clamp(26px, 3vw, 34px); font-weight: 700; }
+  h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .lead { color: var(--muted); margin: 4px 0 20px; font-size: 15px; }
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .ico { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* 頁首 */
+  header.band { background: var(--bg); border-bottom: 1px solid var(--line); padding-block: 20px; }
+  header .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px; }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .mark { width: 56px; height: 56px; flex: none; }
+  header p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+  .head-right { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--muted); }
+  .flow li { padding: 6px 14px; border: 1px solid var(--line); border-radius: 99px; }
+  .flow li.on { background: var(--tint); color: var(--tint-ink); border-color: var(--brand); font-weight: 600; }
+  .theme { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+  .theme:hover { border-color: var(--ink); }
+  .theme .i-sun { display: none; }
+  :root.is-dark .theme .i-sun { display: block; }
+  :root.is-dark .theme .i-moon { display: none; }
+
+  /* 匯入：貼上（寬）、上傳、筆數（正方形） */
+  .intake { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 280px); gap: 20px; }
+  @media (max-width: 1000px) { .intake { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .intake .src:first-child { grid-column: 1 / -1; } }
+  @media (max-width: 600px) { .intake { grid-template-columns: minmax(0, 1fr); } }
+  .src { display: flex; flex-direction: column; gap: 10px; }
+  .src b { font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .src b .ico { color: var(--brand); }
+  textarea { flex: 1; min-height: 200px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--soft); font: 13px/1.5 Consolas, monospace; resize: vertical; }
+  textarea:focus { background: var(--bg); }
+  .drop { flex: 1; min-height: 150px; border: 1.5px dashed light-dark(#c4c8cf, #3d4046); border-radius: 12px; display: grid; place-content: center; text-align: center; gap: 4px; cursor: pointer; padding: 16px; color: var(--muted); font-size: 14px; background: var(--soft); }
+  .drop:hover, .drop.over { border-color: var(--brand); background: var(--tint); }
+  .drop strong { color: var(--ink); font-size: 16px; font-weight: 600; }
+  .drop .ico { width: 34px; height: 34px; margin: 0 auto 6px; color: var(--brand); }
+  .result { align-self: start; aspect-ratio: 1 / 1; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+  @media (max-width: 1000px) { .result { aspect-ratio: auto; min-height: 200px; } }
+  .result .num { font: 700 clamp(72px, 8vw, 112px)/1 var(--display); letter-spacing: -.03em; color: var(--brand2); background: linear-gradient(120deg, var(--brand2), var(--brand)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .result .unit { font-size: 15px; font-weight: 600; }
+  .result .src-name { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+  .result.err .src-name { color: var(--err); }
+  .result ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; color: var(--err); overflow: auto; min-height: 0; flex: 1 1 0; }
+
+  /* 按鈕 */
+  .btn { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; font-weight: 600; font-size: 15px; }
+  .btn:hover:not(:disabled) { border-color: var(--ink); }
+  .btn.main { background: var(--btn); color: var(--btn-on); border-color: var(--btn); box-shadow: 0 1px 2px rgb(210 60 28 / .25); }
+  .btn.main:hover:not(:disabled) { box-shadow: 0 0 0 4px var(--tint-head); border-color: var(--btn); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* 共用值 */
+  .defaults { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+  .field input { font-size: 16px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; width: 180px; background: var(--bg); color: var(--ink); }
+  .field input:focus { border-color: var(--brand); outline: 0; box-shadow: 0 0 0 3px var(--tint-head); }
+  .note { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+
+  /* 補全／檢視 */
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 14px; margin-bottom: 14px; }
+  .seg { display: inline-flex; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; }
+  .seg button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .seg button small { font-weight: 400; }
+  .seg button[aria-pressed=true] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+  .seg button[aria-pressed=true] svg { color: var(--brand); }
+  .seg svg { width: 22px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); align-items: center; }
+  .key::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--line); }
+  .key.k-manual::before { background: var(--tint-head); border-color: var(--brand); }
+  .key.k-mapped::before { background: var(--soft); }
+  .key.k-lock::before { background: light-dark(#eceef1, #232529); }
+  .key.k-drop::before { background: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 5px); }
+  .todo { color: var(--tint-ink); background: var(--tint); border: 1px solid var(--tint-head); padding: 2px 10px; border-radius: 99px; font-weight: 600; }
+  .todo.done { color: var(--muted); background: var(--soft); border-color: var(--line); font-weight: 400; }
+
+  .table-wrap { overflow: auto; max-height: 64vh; border: 1px solid var(--line); border-radius: 12px; }
+  table { border-collapse: separate; border-spacing: 0; font-size: 13px; white-space: nowrap; }
+  th, td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0; background: var(--bg); }
+  thead { position: sticky; top: 0; z-index: 2; }
+  thead th { text-align: left; padding: 6px 10px; font-weight: 600; vertical-align: top; background: var(--soft); }
+  thead .col { display: block; font: 500 11px var(--display); color: var(--muted); }
+  thead tr.zh th { font-weight: 400; font-size: 12px; line-height: 1.3; color: var(--muted); }
+  th.manual { background: var(--tint-head); color: var(--tint-ink); }
+  thead tr.zh th.manual, th.manual .col { color: var(--tint-ink); }
+  th.locked, td.locked { background: light-dark(#eceef1, #232529); }
+  th.dropdown, td.dropdown { background: repeating-linear-gradient(45deg, var(--soft) 0 4px, var(--bg) 4px 9px); }
+  td.manual { background: var(--tint); }
+  tbody tr:hover td:not(.manual):not(.locked):not(.dropdown) { background: var(--soft); }
+  td input { border: 0; padding: 8px 10px; width: 100%; min-width: 76px; background: transparent; font-size: 13px; }
+  td input:focus { outline: 2px solid var(--brand); outline-offset: -2px; background: var(--bg); }
+  td.manual input::placeholder { color: var(--tint-ink); opacity: 1; }
+  td.w-name input { min-width: 230px; }
+  td.w-mid input { min-width: 140px; }
+  td.w-tags input { min-width: 190px; }
+  .ctl { position: sticky; left: 0; z-index: 1; text-align: center; padding: 0 6px; color: var(--muted); font: 500 12px var(--display); }
+  thead th.ctl { z-index: 3; vertical-align: middle; text-align: center; }
+  .ctl button { border: 0; background: none; cursor: pointer; color: var(--muted); padding: 4px; border-radius: 6px; vertical-align: middle; display: inline-grid; }
+  .ctl button .ico { width: 14px; height: 14px; }
+  .ctl button:hover { color: var(--err); background: var(--tint); }
+  table.compact .nc { display: none; }
+  .empty { padding: 40px 16px; text-align: center; color: var(--muted); background: var(--soft); border-radius: 12px; }
+
+  /* 複製 */
+  .copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .copy { grid-template-columns: minmax(0, 1fr); } }
+  .copy-all { display: flex; flex-direction: column; gap: 8px; }
+  .copy-all .btn { min-height: 56px; font-size: 17px; }
+  #btnExport { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; }
+  #btnExport .ico { color: var(--brand); }
+  .groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .grp { display: flex; align-items: center; gap: 12px; text-align: left; min-height: 56px; padding: 8px 14px; font-weight: 400; }
+  .grp:hover:not(:disabled) { border-color: var(--brand); background: var(--tint); }
+  .grp .cols { font: 700 15px var(--display); min-width: 52px; color: var(--tint-ink); }
+  .grp span:last-child { font-size: 14px; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 12px 20px; border-radius: 10px; opacity: 0; transition: opacity .2s; pointer-events: none; font-size: 15px; max-width: calc(100vw - 32px); }
+  .toast.show { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 56 56" aria-hidden="true">
+        <defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dd7622"/><stop offset="1" stop-color="#ee4d2d"/></linearGradient></defs>
+        <rect width="56" height="56" rx="14" fill="url(#mk)"/>
+        <g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 15h12v18H12z"/><path d="M15 20h6M15 24h6M15 28h4"/>
+          <path d="M26 24h5M29 21l3 3-3 3"/>
+          <path d="M34 21h12l-1.5 17h-9z"/><path d="M37 21v-2a3 3 0 0 1 6 0v2"/>
+        </g>
+      </svg>
+      <div>
+        <h1>報價單轉蝦皮總表</h1>
+        <p>廠商新品報價單轉成蝦皮總表 A–AH 欄。資料只在這台電腦的瀏覽器處理，不會上傳。</p>
+      </div>
+    </div>
+    <div class="head-right">
+      <ol class="flow" id="flow">
+        <li data-step="import">匯入報價單</li>
+        <li data-step="fill">補全資料</li>
+        <li data-step="review">檢視全欄</li>
+        <li data-step="copy">複製貼上</li>
+      </ol>
+      <button id="btnTheme" class="theme" type="button" title="切換亮色／暗色" aria-label="切換亮色／暗色">
+        <svg class="ico i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+        <svg class="ico i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>匯入報價單</h2>
+    <p class="lead">兩種方式擇一。系統會自動找到「產品編碼」標頭列，略過空白列與合計列。</p>
+    <div class="intake">
+      <div class="src">
+        <b><svg class="ico" viewBox="0 0 24 24"><rect x="8" y="4" width="12" height="16" rx="2"/><path d="M8 8H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h0"/><path d="M11 9h6M11 13h6M11 17h3"/></svg>從 Excel 複製貼上</b>
+        <textarea id="pasteInput" placeholder="在報價單選取商品列（可含標頭列），Ctrl+C 後貼到這裡"></textarea>
+        <button id="btnParsePaste" class="btn main">轉換貼上內容</button>
+      </div>
+      <div class="src">
+        <b><svg class="ico" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>上傳檔案</b>
+        <label class="drop" id="dropZone">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          <strong>選擇或拖曳檔案</strong>
+          <span>.xlsx、.xls、.csv<br>自動讀取「新品單」分頁</span>
+          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
+        </label>
+      </div>
+      <div class="result" id="result">
+        <div class="num" id="countBig">0</div>
+        <div class="unit">筆商品</div>
+        <div class="src-name" id="status">尚未匯入。轉換後會在這裡顯示筆數與需要注意的地方。</div>
+        <ul id="warnings" hidden></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>共用值</h2>
+    <p class="lead">同一張報價單通常是同一個產地、品牌，在這裡填一次就會套用到每一筆。</p>
+    <div class="defaults">
+      <label class="field">產地（H）<input id="defOrigin" placeholder="例：台灣"></label>
+      <label class="field">品牌（I）<input id="defBrand" placeholder="例：咬獸"></label>
+      <label class="field">系列（J）<input id="defSeries" placeholder="例：咬獸咬肉乾"></label>
+      <button id="btnApplyDefaults" class="btn">套用到所有商品</button>
+    </div>
+    <p class="note">留空的欄位不會自動猜測，可在下方表格逐筆填寫。套用會覆寫表格中的產地、品牌、系列三欄，包含手動改過的內容。</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="bar">
+      <div>
+        <h2>補全與檢視</h2>
+        <p class="lead" style="margin-bottom:0">先在「補全」只看需要填的欄位，填完切到「檢視」核對完整 34 欄。</p>
+      </div>
+      <div class="seg" role="group" aria-label="表格顯示方式">
+        <button id="btnCompact" type="button" aria-pressed="true">
+          <svg viewBox="0 0 22 14"><path d="M1 7h7M5 3.5 8.5 7 5 10.5M21 7h-7M17 3.5 13.5 7 17 10.5M11 1v12"/></svg>
+          補全 <small id="lblCompact"></small>
+        </button>
+        <button id="btnExpand" type="button" aria-pressed="false">
+          <svg viewBox="0 0 22 14"><path d="M1 7h20M4.5 3.5 1 7l3.5 3.5M17.5 3.5 21 7l-3.5 3.5"/></svg>
+          檢視 <small id="lblExpand"></small>
+        </button>
+      </div>
+    </div>
+    <div class="meta" style="margin-bottom:10px">
+      <span class="todo" id="todo" hidden></span>
+      <span class="key k-manual">需人工填寫</span>
+      <span class="key k-mapped">由報價單帶入</span>
+      <span class="key k-lock">禁止編輯</span>
+      <span class="key k-drop">總表下拉選單（不可編輯，請在 Google Sheet 選擇）</span>
+    </div>
+    <div class="table-wrap"><table id="preview"><thead></thead><tbody></tbody></table></div>
+    <div class="empty" id="emptyNote">匯入報價單後，商品會列在這裡。</div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>複製到「2026/1/1啟用 新宜加門市蝦皮總表」</h2>
+    <p class="lead">在 Google Sheet 點選起始欄的儲存格，再按 Ctrl+V。只複製資料列，不含標頭。</p>
+    <div class="copy">
+      <div class="copy-all">
+        <button class="btn main" data-copy="all">複製全部 A–AH</button>
+        <span class="note" style="margin:0">貼在新商品列的 A 欄。會覆蓋該列原有的下拉選單，已設好格式的列請改用右側分段複製。</span>
+        <button class="btn" id="btnExport" type="button">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
+          匯出整理後的 xlsx
+        </button>
+        <span class="note" style="margin:0">含英文、中文兩列標頭，A–AH 共 34 欄。條碼存成文字，價格存成數字。</span>
+      </div>
+      <div class="groups" id="copyGroups"></div>
+    </div>
+  </div>
+</section>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+{
+/* =====================================================================
+ * 集中設定區塊：廠商改格式或總表增減欄位時，只需修改這裡
+ * ===================================================================== */
+
+// 來源報價單標頭（0-based 索引）
+const SOURCE_HEADERS = [
+  "產品類別", "次類別", "產品編碼", "國際條碼(單罐)", "國際條碼(箱)",
+  "商品圖檔", "產品名稱", "建議售價", "售價", "參考折扣",
+  "會員價", "毛利%", "活動折扣價", "牌價", "搭贈",
+  "扣%", "直走價", "進貨成本(不含月結/合約扣%)", "同業末端售價",
+  "箱入數", "產品尺寸/規格", "產品特色說明", "產品貨號", "備註"
+];
+
+// 蝦皮總表 A～AH 共 34 欄
+const TARGET_HEADERS = [
+  "skip_flag", "cv", "list", "stat", "location", "listing_type", "notes",
+  "origin", "brand", "series", "pet_type", "category_level_1", "category_level_2",
+  "tags", "sku", "psn", "product_name", "spec", "unit", "loc", "barcode",
+  "min_qty", "qty", "stock_status", "Inv_note", "date", "spap", "scap",
+  "price", "scrg", "supplier_price", "msrp", "list_price", "cost"
+];
+
+// 蝦皮總表中文標頭（與 TARGET_HEADERS 一一對應，\n 為換行；僅供預覽顯示，不會被複製）
+const TARGET_HEADERS_ZH = [
+  "資料", "製封\nymd", "上架\nymd", "賣場\n數量", "雲端\n位置", "併入\n備註", "需求\n備註",
+  "產地", "品牌", "系列", "品種", "主分類", "子分類",
+  "關鍵字", "貨號\n型號\n品號", "商品\n簡稱", "商品名", "規格", "單位", "櫃位", "國際條碼",
+  "最低\n購數", "箱/盒\n入數", "庫存\n狀態", "備註", "日期", "蝦皮\n一般\n賣家", "蝦皮\n商城",
+  "蝦皮\n一般\n賣家", "蝦皮\n商城", "廠商\n控價", "建議\n售價\n(原價)", "牌價", "進價\n(成本)"
+];
+
+// 目標欄位 ← 來源欄位索引
+const FIELD_MAPPING = {
+  sku: 2,          // 產品編碼
+  product_name: 6, // 產品名稱
+  spec: 20,        // 產品尺寸/規格
+  barcode: 3,      // 國際條碼(單罐)
+  msrp: 7,         // 建議售價
+  list_price: 13,  // 牌價
+  cost: 17         // 進貨成本(不含月結/合約扣%)
+};
+
+// 主要來源為空時改用的備援來源索引
+const FIELD_FALLBACK = {
+  cost: 16         // 進貨成本空白時，改用「直走價」
+};
+
+// 數值欄位（會清理千分位、去除多餘小數 0）
+const NUMERIC_FIELDS = ["msrp", "list_price", "cost"];
+
+// 條碼類欄位（強制純數字字串，避免科學記號）
+const BARCODE_FIELDS = ["barcode"];
+
+// Google Sheet 中為下拉選單的欄位（預覽表格以斜紋標示、不開放輸入，輸出一律留空）
+const DROPDOWN_FIELDS = ["pet_type", "category_level_1", "category_level_2", "stock_status"];
+
+// 禁止編輯的欄位（總表內部管理用，預覽表格以灰底標示、不開放輸入，輸出一律留空）
+const LOCKED_FIELDS = [
+  "skip_flag", "cv", "list", "stat", "location", "listing_type", "notes",
+  "date", "spap", "scap", "price", "scrg"
+];
+
+// 需由操作人員自行填寫的欄位（不自動帶入，預覽表格以淡橘底標示）
+const MANUAL_FIELDS = ["tags", "psn"];
+
+// 「補全」模式只顯示這些欄位；「檢視」模式顯示全部 34 欄
+const COMPACT_FIELDS = [
+  "origin", "brand", "series", "tags", "sku", "psn", "product_name", "spec", "unit", "barcode"
+];
+const DEFAULT_COMPACT = true; // 轉換後預設為補全模式
+
+// 分段複製群組：from / to 為 TARGET_HEADERS 中的欄位代號（含頭尾）
+const COPY_GROUPS = [
+  { label: "產地、品牌、系列",         from: "origin",  to: "series" },
+  { label: "關鍵字到箱入數",           from: "tags",    to: "qty" },
+  { label: "貨號、簡稱、商品名、規格",  from: "sku",     to: "spec" },
+  { label: "國際條碼",                from: "barcode", to: "barcode" },
+  { label: "建議售價、牌價、成本",      from: "msrp",    to: "cost" }
+];
+
+// 來源檔案設定
+const SOURCE_SHEET_NAME = "新品單";
+const HEADER_SKIP_ROWS = 7;          // 找不到標頭列時，預設跳過的列數
+const HEADER_KEY = "產品編碼";        // 用來自動偵測標頭列的關鍵字
+const INVALID_ROW_PATTERN = /合計|總計|小計/;
+
+/* ===================================================================== */
+
+let rows = []; // 每列為長度 34 的字串陣列
+let sourceBase = ""; // 來源檔名（不含副檔名），用於匯出檔名
+let compact = DEFAULT_COMPACT;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const colLetter = (i) => {
+  let s = ""; i++;
+  while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); }
+  return s;
+};
+const idxOf = (field) => TARGET_HEADERS.indexOf(field);
+const colRange = (from, to) => from === to ? colLetter(from) : `${colLetter(from)}–${colLetter(to)}`;
+
+/* ---------- 解析與清洗層 ---------- */
+
+function cleanText(v) {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "number") return numberToPlain(v);
+  return String(v).replace(/[\r\n\t]+/g, " ").replace(/ /g, " ").replace(/\s{2,}/g, " ").trim();
+}
+
+function numberToPlain(n) {
+  if (!isFinite(n)) return "";
+  if (Number.isInteger(n)) return n.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 0 });
+  return String(Math.round(n * 10000) / 10000);
+}
+
+function cleanNumber(v) {
+  if (typeof v === "number") return numberToPlain(v);
+  const s = cleanText(v).replace(/[,\s$＄元]/g, "");
+  if (s === "") return "";
+  const n = Number(s);
+  return isNaN(n) ? cleanText(v) : numberToPlain(n);
+}
+
+function cleanBarcode(v, warn) {
+  if (typeof v === "number") return numberToPlain(v);
+  let s = cleanText(v).replace(/\s/g, "");
+  if (/^\d+(\.\d+)?e\+\d+$/i.test(s)) {
+    warn(`條碼「${s}」是科學記號，後幾碼可能已遺失。請在報價單把該欄設為文字後重新複製。`);
+    s = numberToPlain(Number(s));
+  }
+  return s.replace(/\.0+$/, "");
+}
+
+// 解析 Excel 複製出的 TSV（支援以雙引號包住、含換行的儲存格）
+function parseTSV(text) {
+  const out = []; let row = []; let cell = ""; let inQ = false;
+  text = text.replace(/\r\n?/g, "\n");
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else inQ = false; }
+      else cell += c;
+    } else if (c === '"' && cell === "") inQ = true;
+    else if (c === "\t") { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell); out.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell !== "" || row.length) { row.push(cell); out.push(row); }
+  return out;
+}
+
+const normHeader = (s) => cleanText(s).replace(/\s/g, "");
+
+function findHeaderRow(matrix) {
+  const limit = Math.min(matrix.length, 30);
+  for (let r = 0; r < limit; r++) {
+    if ((matrix[r] || []).some((c) => normHeader(c) === HEADER_KEY)) return r;
+  }
+  return -1;
+}
+
+function isValidRow(src) {
+  const key = [FIELD_MAPPING.sku, FIELD_MAPPING.product_name, FIELD_MAPPING.barcode]
+    .map((i) => cleanText(src[i])).filter(Boolean);
+  if (key.length === 0) return false;
+  if (src.some((c) => INVALID_ROW_PATTERN.test(cleanText(c)))) return false;
+  return true;
+}
+
+/* ---------- 欄位映射層 ---------- */
+
+function mapRow(src, warn) {
+  const out = TARGET_HEADERS.map(() => "");
+  for (const [field, srcIdx] of Object.entries(FIELD_MAPPING)) {
+    const ti = idxOf(field);
+    if (ti < 0) continue;
+    let raw = src[srcIdx];
+    if (cleanText(raw) === "" && FIELD_FALLBACK[field] !== undefined) raw = src[FIELD_FALLBACK[field]];
+    if (BARCODE_FIELDS.includes(field)) out[ti] = cleanBarcode(raw, warn);
+    else if (NUMERIC_FIELDS.includes(field)) out[ti] = cleanNumber(raw);
+    else out[ti] = cleanText(raw);
+  }
+  applyDefaultsToRow(out);
+  return out;
+}
+
+function applyDefaultsToRow(r) {
+  const origin = $("defOrigin").value.trim();
+  const brand = $("defBrand").value.trim();
+  const series = $("defSeries").value.trim();
+  r[idxOf("origin")] = origin;
+  r[idxOf("brand")] = brand;
+  r[idxOf("series")] = series;
+}
+
+function convertMatrix(matrix, sourceLabel) {
+  const warnings = new Set();
+  const warn = (m) => warnings.add(m);
+  let start;
+  const h = findHeaderRow(matrix);
+  if (h >= 0) start = h + 1;
+  else if (sourceLabel === "paste") start = 0;
+  else { start = HEADER_SKIP_ROWS; warn(`找不到「${HEADER_KEY}」標頭列，已略過前 ${HEADER_SKIP_ROWS} 列。`); }
+
+  const result = [];
+  for (let r = start; r < matrix.length; r++) {
+    const src = matrix[r] || [];
+    if (!isValidRow(src)) continue;
+    result.push(mapRow(src, warn));
+  }
+  result.forEach((r) => {
+    if (!r[idxOf("sku")]) warn(`「${r[idxOf("product_name")]}」沒有產品編碼`);
+    if (!r[idxOf("barcode")]) warn(`「${r[idxOf("product_name")]}」沒有國際條碼`);
+  });
+  return { result, warnings: [...warnings] };
+}
+
+/* ---------- 輸入處理 ---------- */
+
+function setResult(count, msg, warnings = [], isErr = false) {
+  $("result").classList.toggle("err", isErr);
+  $("countBig").textContent = count;
+  $("status").textContent = msg;
+  const ul = $("warnings");
+  const list = warnings.slice(0, 20);
+  if (warnings.length > 20) list.push(`另有 ${warnings.length - 20} 則提醒`);
+  ul.innerHTML = list.map((w) => `<li>${esc(w)}</li>`).join("");
+  ul.hidden = list.length === 0;
+}
+
+function loadResult({ result, warnings }, label) {
+  rows = result;
+  compact = DEFAULT_COMPACT;
+  renderTable();
+  if (rows.length) setResult(rows.length, `來源：${label}`, warnings);
+  else setResult(0, `${label} 裡找不到商品列。每列至少要有產品編碼、產品名稱或條碼其中一項。`, warnings, true);
+}
+
+function handleFile(file) {
+  if (!file) return;
+  if (typeof XLSX === "undefined") {
+    showError("Excel 解析元件載入失敗。請確認網路後重新整理，或改用複製貼上。");
+    return;
+  }
+  setResult("…", `讀取中：${file.name}。含圖片的大檔案可能要幾秒鐘。`);
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const wb = XLSX.read(e.target.result, { type: "array", cellDates: false, dense: true });
+      const sheetName = wb.SheetNames.includes(SOURCE_SHEET_NAME) ? SOURCE_SHEET_NAME : wb.SheetNames[0];
+      const matrix = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, raw: true, defval: "", blankrows: true });
+      const res = convertMatrix(matrix, "file");
+      if (sheetName !== SOURCE_SHEET_NAME) res.warnings.unshift(`找不到「${SOURCE_SHEET_NAME}」分頁，改讀「${sheetName}」。`);
+      sourceBase = file.name.replace(/\.[^.]+$/, "");
+      loadResult(res, `${file.name}（${sheetName}）`);
+    } catch (err) {
+      console.error(err);
+      showError(`讀取失敗：${err.message}`);
+    }
+  };
+  reader.onerror = () => showError("檔案讀取失敗。");
+  reader.readAsArrayBuffer(file);
+}
+
+function showError(msg) { setResult(rows.length, msg, [], true); }
+
+$("btnParsePaste").addEventListener("click", () => {
+  const text = $("pasteInput").value;
+  if (!text.trim()) { toast("請先貼上報價單內容"); return; }
+  sourceBase = "";
+  loadResult(convertMatrix(parseTSV(text), "paste"), "貼上內容");
+});
+
+$("fileInput").addEventListener("change", (e) => { handleFile(e.target.files[0]); e.target.value = ""; });
+const dz = $("dropZone");
+["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("over"); }));
+["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("over"); }));
+dz.addEventListener("drop", (e) => handleFile(e.dataTransfer.files[0]));
+
+$("btnApplyDefaults").addEventListener("click", () => {
+  if (!rows.length) { toast("還沒有匯入商品"); return; }
+  rows.forEach(applyDefaultsToRow);
+  renderTable();
+  toast(`已套用到 ${rows.length} 筆商品`);
+});
+
+/* ---------- 補全／檢視表格 ---------- */
+
+const MAPPED_SET = new Set([...Object.keys(FIELD_MAPPING), "origin", "brand", "series"]);
+
+function cellClass(field) {
+  const c = [];
+  if (MAPPED_SET.has(field)) c.push("mapped");
+  if (DROPDOWN_FIELDS.includes(field)) c.push("dropdown");
+  if (LOCKED_FIELDS.includes(field)) c.push("locked");
+  if (MANUAL_FIELDS.includes(field)) c.push("manual");
+  if (!COMPACT_FIELDS.includes(field)) c.push("nc");
+  if (field === "psn" || field === "product_name") c.push("w-name");
+  if (field === "series" || field === "barcode") c.push("w-mid");
+  if (field === "tags") c.push("w-tags");
+  return c.join(" ");
+}
+
+function renderTable() {
+  const table = $("preview");
+  table.tHead.innerHTML =
+    "<tr><th class='ctl' rowspan='2'>#</th>" + TARGET_HEADERS.map((f, i) =>
+      `<th class="${cellClass(f)}"><span class="col">${colLetter(i)}</span>${esc(f)}</th>`).join("") + "</tr>" +
+    "<tr class='zh'>" + TARGET_HEADERS.map((f, i) =>
+      `<th class="${cellClass(f)}">${esc(TARGET_HEADERS_ZH[i] || "").replace(/\n/g, "<br>")}</th>`).join("") + "</tr>";
+
+  table.tBodies[0].innerHTML = rows.map((r, ri) =>
+    `<tr><td class="ctl">${ri + 1}<button type="button" title="刪除這一列" aria-label="刪除這一列" data-del="${ri}"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></td>` +
+    TARGET_HEADERS.map((f, ci) => {
+      // 下拉選單欄：不開放輸入，一律留空，由 Google Sheet 的下拉選單選擇
+      if (DROPDOWN_FIELDS.includes(f)) return `<td class="${cellClass(f)}" title="請在 Google Sheet 用下拉選單選擇"></td>`;
+      if (LOCKED_FIELDS.includes(f)) return `<td class="${cellClass(f)}" title="禁止編輯"></td>`;
+      const ph = MANUAL_FIELDS.includes(f) ? ` placeholder="請填寫"` : "";
+      return `<td class="${cellClass(f)}"><input data-r="${ri}" data-c="${ci}" value="${esc(r[ci])}"${ph}></td>`;
+    }).join("") + "</tr>").join("");
+
+  const has = rows.length > 0;
+  $("preview").parentElement.hidden = !has;
+  $("emptyNote").hidden = has;
+  document.querySelectorAll("[data-copy], #copyGroups button, #btnExport").forEach((b) => (b.disabled = !has));
+  updateCompactUI();
+  updateTodo();
+}
+
+function updateCompactUI() {
+  $("preview").classList.toggle("compact", compact);
+  $("btnCompact").setAttribute("aria-pressed", compact);
+  $("btnExpand").setAttribute("aria-pressed", !compact);
+  updateFlow();
+}
+
+function updateTodo() {
+  const el = $("todo");
+  if (!rows.length) { el.hidden = true; return; }
+  const missing = MANUAL_FIELDS.reduce((n, f) => n + rows.filter((r) => !r[idxOf(f)]).length, 0);
+  el.hidden = false;
+  el.classList.toggle("done", missing === 0);
+  el.textContent = missing ? `還有 ${missing} 格待填` : "需人工填寫的欄位都已填完";
+  updateFlow();
+}
+
+function updateFlow() {
+  let step = "import";
+  if (rows.length) step = compact ? "fill" : "review";
+  document.querySelectorAll("#flow li").forEach((li) => li.classList.toggle("on", li.dataset.step === step));
+}
+
+$("lblCompact").textContent = `${COMPACT_FIELDS.length} 欄`;
+$("lblExpand").textContent = `${TARGET_HEADERS.length} 欄`;
+$("btnCompact").addEventListener("click", () => { compact = true; updateCompactUI(); });
+$("btnExpand").addEventListener("click", () => { compact = false; updateCompactUI(); });
+
+$("preview").addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.tagName !== "INPUT") return;
+  rows[+t.dataset.r][+t.dataset.c] = cleanText(t.value);
+  if (MANUAL_FIELDS.includes(TARGET_HEADERS[+t.dataset.c])) updateTodo();
+});
+
+$("preview").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-del]");
+  if (!b) return;
+  const d = b.dataset.del;
+  rows.splice(+d, 1);
+  renderTable();
+  $("countBig").textContent = rows.length;
+});
+
+/* ---------- 輸出層 ---------- */
+
+function toTSV(from, to) {
+  return rows.map((r) => r.slice(from, to + 1).map((v) => cleanText(v)).join("\t")).join("\n");
+}
+
+async function copyText(text, msg) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    if (!ok) { toast("複製失敗，請改用 Chrome 或 Edge"); return; }
+  }
+  document.querySelectorAll("#flow li").forEach((li) => li.classList.toggle("on", li.dataset.step === "copy"));
+  toast(msg);
+}
+
+document.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", () => {
+  copyText(toTSV(0, TARGET_HEADERS.length - 1),
+    `已複製 ${rows.length} 筆 × ${TARGET_HEADERS.length} 欄，請貼在 A 欄`);
+}));
+
+$("copyGroups").innerHTML = COPY_GROUPS.map((g, i) => {
+  const from = idxOf(g.from), to = idxOf(g.to);
+  if (from < 0 || to < from) { console.warn("COPY_GROUPS 設定錯誤：", g); return ""; }
+  return `<button type="button" class="btn grp" data-g="${i}"><span class="cols">${colRange(from, to)}</span><span>${esc(g.label)}</span></button>`;
+}).join("");
+
+$("copyGroups").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-g]");
+  if (!b || b.disabled) return;
+  const g = COPY_GROUPS[+b.dataset.g];
+  const from = idxOf(g.from), to = idxOf(g.to);
+  copyText(toTSV(from, to), `已複製 ${rows.length} 筆（${colRange(from, to)}），請貼在 ${colLetter(from)} 欄`);
+});
+
+/* ---------- 匯出 xlsx ---------- */
+
+function exportXlsx() {
+  if (!rows.length) return;
+  if (typeof XLSX === "undefined") { toast("Excel 元件載入失敗，請確認網路後重新整理"); return; }
+  const toCell = (v, f) => {
+    if (v === "") return null;
+    if (NUMERIC_FIELDS.includes(f) && v !== "" && !isNaN(Number(v))) return Number(v);
+    return String(v); // 條碼、貨號等一律存成文字，避免科學記號
+  };
+  const aoa = [
+    TARGET_HEADERS.slice(),
+    TARGET_HEADERS_ZH.map((h) => h.replace(/\n/g, "")),
+    ...rows.map((r) => r.map((v, i) => toCell(v, TARGET_HEADERS[i])))
+  ];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  // 文字欄位明確標成文字格式
+  rows.forEach((r, ri) => r.forEach((v, ci) => {
+    const ref = XLSX.utils.encode_cell({ r: ri + 2, c: ci });
+    if (ws[ref] && ws[ref].t === "s") ws[ref].z = "@";
+  }));
+  ws["!cols"] = TARGET_HEADERS.map((f) =>
+    ({ wch: ["psn", "product_name"].includes(f) ? 30 : ["tags", "barcode", "series"].includes(f) ? 16 : 10 }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "蝦皮總表");
+  const d = new Date();
+  const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  const name = `蝦皮總表_整理${sourceBase ? "_" + sourceBase : ""}_${ymd}.xlsx`.replace(/[\\/:*?"<>|]/g, "_");
+  XLSX.writeFile(wb, name);
+  const missing = MANUAL_FIELDS.reduce((n, f) => n + rows.filter((r) => !r[idxOf(f)]).length, 0);
+  toast(missing ? `已匯出 ${rows.length} 筆，但還有 ${missing} 格未填` : `已匯出 ${rows.length} 筆`);
+}
+
+$("btnExport").addEventListener("click", exportXlsx);
+
+let toastTimer;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+if (TARGET_HEADERS.length !== 34) console.warn(`TARGET_HEADERS 目前為 ${TARGET_HEADERS.length} 欄（預期 34 欄）`);
+const root = document.documentElement;
+const mq = matchMedia("(prefers-color-scheme: dark)");
+function applyTheme(t) {
+  if (t) root.dataset.theme = t; else delete root.dataset.theme;
+  root.classList.toggle("is-dark", t ? t === "dark" : mq.matches);
+}
+let savedTheme = null;
+try { savedTheme = localStorage.getItem("quoteTheme"); } catch {}
+applyTheme(savedTheme || root.dataset.theme || null);
+mq.addEventListener("change", () => { if (!root.dataset.theme) applyTheme(null); });
+$("btnTheme").addEventListener("click", () => {
+  const next = root.classList.contains("is-dark") ? "light" : "dark";
+  applyTheme(next);
+  try { localStorage.setItem("quoteTheme", next); } catch {}
+});
+
+renderTable();
+
+// 供測試用
+window.__quoteTool = { convertMatrix, parseTSV, exportXlsx, setRows: (r) => { rows = r; } };
+}
+</script>
+</body>
+</html>

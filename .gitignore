@@ -1,5 +1,29 @@
+# Python 虛擬環境 / Python virtual env
 .venv/
 __pycache__/
 *.pyc
+
+# 參考資料（含廠商聯絡資訊與價格，不進版控）/ Reference data with vendor contacts & pricing
 *.xlsx
+*.xls
 *.csv
+
+# 敏感資訊 / Secrets
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+.claude/settings.local.json
+
+# 依賴與建置產物 / Dependencies & build output
+node_modules/
+dist/
+build/
+
+# 系統與編輯器 / OS & editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
