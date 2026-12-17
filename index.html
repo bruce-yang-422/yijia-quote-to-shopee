@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>報價單轉蝦皮總表</title>
-<meta name="description" content="把廠商新品報價單轉成新宜加門市蝦皮總表 A–AH 欄格式，資料只在瀏覽器本機處理。">
+<meta name="description" content="把廠商的新品報價單，一鍵整理成新宜加門市蝦皮總表的格式。資料只留在你的電腦，不會上傳。">
 <meta name="author" content="Bruce Yang">
 <link rel="icon" type="image/x-icon" href="assets/logo.ico">
 <script>try{var t=localStorage.getItem("quoteTheme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -62,10 +62,30 @@
   header p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
   .head-right { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   .flow { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--muted); }
-  .flow li { padding: 6px 14px; border: 1px solid var(--line); border-radius: 99px; }
-  .flow li.on { background: var(--tint); color: var(--tint-ink); border-color: var(--brand); font-weight: 600; }
+  .flow a { display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 6px; border: 1px solid var(--line); border-radius: 99px; color: inherit; text-decoration: none; line-height: 1.2; }
+  .flow a:hover { border-color: var(--brand); color: var(--ink); }
+  .flow a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .flow .n { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--soft); font-size: 13px; font-weight: 700; }
+  .flow .n .ico { width: 14px; height: 14px; stroke-width: 3; }
+  .flow .t { display: flex; flex-direction: column; }
+  .flow small { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .flow small:empty { display: none; }
+  .flow li.done .n { background: var(--btn); color: var(--btn-on); }
+  .flow li.on a { background: var(--tint); color: var(--tint-ink); border-color: var(--brand); font-weight: 600; }
+  .flow li.on .n { background: var(--btn); color: var(--btn-on); }
+  .flow li.on small { color: var(--tint-ink); }
+  section[id], #previewSection { scroll-margin-top: 12px; }
   .theme { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
   .theme:hover { border-color: var(--ink); }
+  .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+  .btn.danger { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; color: var(--muted); }
+  .btn.danger .ico { width: 16px; height: 16px; }
+  .btn.danger:hover:not(:disabled) { border-color: var(--err); color: var(--err); }
+  .save-state { font-size: 13px; color: var(--muted); }
+  .save-state.err { color: var(--err); }
+  .col-clear { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--muted); font: 500 12px var(--sans); cursor: pointer; vertical-align: middle; }
+  .col-clear .ico { width: 13px; height: 13px; }
+  .col-clear:hover { border-color: var(--err); color: var(--err); }
   .theme .ico { width: 16px; height: 16px; display: none; }
   .theme[data-mode=auto] .i-auto, .theme[data-mode=light] .i-sun, .theme[data-mode=dark] .i-moon { display: block; }
 
@@ -238,17 +258,19 @@
       </svg>
       <div>
         <h1>報價單轉蝦皮總表</h1>
-        <p>廠商新品報價單轉成蝦皮總表 A–AH 欄。資料只在這台電腦的瀏覽器處理，不會上傳。</p>
+        <p>把廠商的新品報價單，整理成蝦皮總表可以直接貼上的格式。資料只留在你的電腦，不會上傳到網路。</p>
       </div>
     </div>
     <div class="head-right">
-      <ol class="flow" id="flow">
-        <li data-step="import">匯入報價單</li>
-        <li data-step="fill">補全資料</li>
-        <li data-step="review">檢視全欄</li>
-        <li data-step="copy">複製貼上</li>
-      </ol>
-      <button id="btnTheme" class="theme" type="button" data-mode="auto" title="主題：自動" aria-label="主題：自動">
+      <nav aria-label="進度">
+        <ol class="flow" id="flow">
+          <li data-step="import"><a href="#secImport"><span class="n">1</span><span class="t">放入報價單<small></small></span></a></li>
+          <li data-step="defaults"><a href="#secDefaults"><span class="n">2</span><span class="t">共同資料<small></small></span></a></li>
+          <li data-step="fill"><a href="#previewSection"><span class="n">3</span><span class="t">填寫檢查<small></small></span></a></li>
+          <li data-step="copy"><a href="#secOutput"><span class="n">4</span><span class="t">貼到總表<small></small></span></a></li>
+        </ol>
+      </nav>
+      <button id="btnTheme" class="theme" type="button" data-mode="auto" title="畫面顏色：自動" aria-label="畫面顏色：自動">
         <!-- 圖示：Lucide (ISC License) monitor / sun / moon -->
         <svg class="ico i-auto" viewBox="0 0 24 24" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
         <svg class="ico i-moon" viewBox="0 0 24 24" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -258,46 +280,49 @@
   </div>
 </header>
 
-<section class="band">
+<section class="band" id="secImport">
   <div class="wrap">
-    <h2>匯入報價單</h2>
-    <p class="lead">兩種方式擇一。系統會自動找到「產品編碼」標頭列，略過空白列與合計列。</p>
+    <div class="sec-head">
+      <h2>1. 放入報價單</h2>
+      <button id="btnReset" class="btn danger" type="button" title="把畫面上的資料全部清掉，從頭開始"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>全部清除</button>
+    </div>
+    <p class="lead">下面兩種方法選一種就好。表格上方的公司資料、空白列和「合計」列會自動跳過，只留下商品。<br>你填的內容會隨時自動存好，不小心關掉網頁，再打開也還在；放入新的報價單，或按「全部清除」才會換掉。</p>
     <div class="intake">
       <div class="src">
-        <b><svg class="ico" viewBox="0 0 24 24"><rect x="8" y="4" width="12" height="16" rx="2"/><path d="M8 8H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h0"/><path d="M11 9h6M11 13h6M11 17h3"/></svg>從 Excel 複製貼上</b>
-        <textarea id="pasteInput" placeholder="在報價單選取商品列（可含標頭列），Ctrl+C 後貼到這裡"></textarea>
-        <button id="btnParsePaste" class="btn main">轉換貼上內容</button>
+        <b><svg class="ico" viewBox="0 0 24 24"><rect x="8" y="4" width="12" height="16" rx="2"/><path d="M8 8H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h0"/><path d="M11 9h6M11 13h6M11 17h3"/></svg>方法一：從 Excel 複製貼上</b>
+        <textarea id="pasteInput" placeholder="在報價單裡把商品那幾列選起來（連標題列一起選也可以），按 Ctrl+C 複製，再到這裡按 Ctrl+V 貼上"></textarea>
+        <button id="btnParsePaste" class="btn main">開始整理</button>
       </div>
       <div class="src">
-        <b><svg class="ico" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>上傳檔案</b>
+        <b><svg class="ico" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>方法二：直接放入檔案</b>
         <label class="drop" id="dropZone">
           <svg class="ico" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-          <strong>選擇或拖曳檔案</strong>
-          <span>.xlsx、.xls、.csv<br>自動讀取「新品單」分頁</span>
+          <strong>點這裡選檔案，或把檔案拖進來</strong>
+          <span>Excel 檔都可以<br>會自動讀取「新品單」這一頁</span>
           <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
         </label>
       </div>
       <div class="result" id="result">
         <div class="num" id="countBig">0</div>
-        <div class="unit">筆商品</div>
-        <div class="src-name" id="status">尚未匯入。轉換後會在這裡顯示筆數與需要注意的地方。</div>
+        <div class="unit">項商品</div>
+        <div class="src-name" id="status">還沒放入報價單。整理好後，這裡會顯示有幾項商品，以及需要留意的地方。</div>
         <ul id="warnings" hidden></ul>
       </div>
     </div>
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="secDefaults">
   <div class="wrap">
-    <h2>共用值</h2>
-    <p class="lead">同一張報價單通常是同一個產地、品牌，在這裡填一次就會套用到每一筆。</p>
+    <h2>2. 一次填好共同資料</h2>
+    <p class="lead">同一張報價單的商品，產地和品牌通常都一樣。在這裡填一次，按下按鈕就會幫每一項商品填好。</p>
     <div class="defaults">
       <label class="field">產地（H）<input id="defOrigin" placeholder="例：台灣"></label>
       <label class="field">品牌（I）<input id="defBrand" placeholder="例：咬獸"></label>
       <label class="field">系列（J）<input id="defSeries" placeholder="例：咬獸咬肉乾"></label>
-      <button id="btnApplyDefaults" class="btn">套用到所有商品</button>
+      <button id="btnApplyDefaults" class="btn">幫每項商品填上</button>
     </div>
-    <p class="note">留空的欄位不會自動猜測，可在下方表格逐筆填寫。套用會覆寫表格中的產地、品牌、系列三欄，包含手動改過的內容。</p>
+    <p class="note">沒填的欄位不會幫你亂猜，可以到下面表格一項一項填。注意：按下按鈕後，表格裡的產地、品牌、系列都會換成這裡的內容，你之前手動改過的也會被蓋掉。</p>
   </div>
 </section>
 
@@ -305,69 +330,70 @@
   <div class="wrap">
     <div class="bar">
       <div>
-        <h2 id="previewTitle">補全與檢視</h2>
-        <p class="lead" style="margin-bottom:0">先在「補全」只看需要填的欄位，填完切到「檢視」核對完整 34 欄。</p>
+        <h2 id="previewTitle">3. 填寫與檢查</h2>
+        <p class="lead" style="margin-bottom:0">先用「填寫」模式，只看要填的欄位；填完後切到「檢查」，看看全部 34 欄有沒有問題。</p>
       </div>
       <div class="preview-actions">
         <div class="seg" role="group" aria-label="表格顯示方式">
           <button id="btnCompact" type="button" aria-pressed="true">
             <svg viewBox="0 0 22 14"><path d="M1 7h7M5 3.5 8.5 7 5 10.5M21 7h-7M17 3.5 13.5 7 17 10.5M11 1v12"/></svg>
-            補全 <small id="lblCompact"></small>
+            填寫 <small id="lblCompact"></small>
           </button>
           <button id="btnExpand" type="button" aria-pressed="false">
             <svg viewBox="0 0 22 14"><path d="M1 7h20M4.5 3.5 1 7l3.5 3.5M17.5 3.5 21 7l-3.5 3.5"/></svg>
-            檢視 <small id="lblExpand"></small>
+            檢查 <small id="lblExpand"></small>
           </button>
         </div>
-        <button class="btn preview-width" id="btnPreviewWidth" type="button" aria-controls="previewSection" aria-pressed="false" title="展開至視窗寬度">
+        <button class="btn preview-width" id="btnPreviewWidth" type="button" aria-controls="previewSection" aria-pressed="false" title="把表格放大到整個畫面寬">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14m18-14v14M7 12h10m-7-3-3 3 3 3m4-6 3 3-3 3"/></svg>
-          全寬
+          放大表格
         </button>
       </div>
     </div>
     <div class="meta" style="margin-bottom:10px">
       <span class="todo" id="todo" hidden></span>
-      <span class="key k-manual">需人工填寫</span>
-      <span class="key k-mapped">由報價單帶入</span>
-      <span class="key k-lock">禁止編輯</span>
-      <span class="key k-drop">總表下拉選單（不可編輯，請在 Google Sheet 選擇）</span>
+      <span class="save-state" id="saveState" hidden></span>
+      <span class="key k-manual">要自己填</span>
+      <span class="key k-mapped">已從報價單帶入，可修改</span>
+      <span class="key k-lock">不用填</span>
+      <span class="key k-drop">這裡不用填，貼到總表後再用選單選</span>
     </div>
     <div class="table-wrap"><table id="preview"><thead></thead><tbody></tbody></table></div>
-    <div class="empty" id="emptyNote">匯入報價單後，商品會列在這裡。</div>
+    <div class="empty" id="emptyNote">放入報價單後，商品會出現在這裡。</div>
   </div>
 </section>
 
-<section class="band output" aria-labelledby="outputTitle">
+<section class="band output" id="secOutput" aria-labelledby="outputTitle">
   <div class="wrap">
     <div class="output-heading">
-      <h2 id="outputTitle">複製與匯出</h2>
-      <span class="output-status" id="outputStatus">匯入報價單後可複製或匯出</span>
+      <h2 id="outputTitle">4. 貼到蝦皮總表</h2>
+      <span class="output-status" id="outputStatus">放入報價單後就能複製</span>
     </div>
-    <p class="lead">在 <strong>2026/1/1啟用 新宜加門市蝦皮總表</strong> 選取起始欄的儲存格，按 <kbd>Ctrl+V</kbd> 貼上資料列。複製內容不含標頭。</p>
+    <p class="lead">按下面的按鈕複製，到 <strong>2026/1/1啟用 新宜加門市蝦皮總表</strong> 點一下要開始貼的格子，按 <kbd>Ctrl+V</kbd> 貼上。只會貼上商品資料，不會連標題一起貼。</p>
     <div class="copy">
       <div class="copy-panel copy-all">
-        <h3>整列複製</h3>
-        <p class="note" id="copyAllNote">貼在新商品列的 A 欄。</p>
+        <h3>新增商品：整列複製</h3>
+        <p class="note" id="copyAllNote">到總表最下面的空白列，點 A 欄那一格再貼上。</p>
         <button class="btn main output-action" data-copy="all" type="button" aria-describedby="copyAllNote copyAllWarning" disabled>
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/></svg>
           複製全部 A–AH
         </button>
-        <p class="note copy-warning" id="copyAllWarning">整列貼上會覆蓋原有的下拉選單。已設好格式的列請用分段複製。</p>
+        <p class="note copy-warning" id="copyAllWarning">注意：整列貼上會把總表原本的下拉選單蓋掉。如果那幾列已經設定好，請改用右邊的「部分複製」。</p>
       </div>
       <div class="copy-panel">
-        <h3 id="copyGroupsTitle">分段複製</h3>
-        <p class="note" id="copyGroupsNote">選取要更新的欄位範圍，保留其餘欄位的設定。</p>
+        <h3 id="copyGroupsTitle">修改資料：部分複製</h3>
+        <p class="note" id="copyGroupsNote">只複製要更新的那幾欄，其他欄位維持原樣。按鈕上會寫要貼在哪一欄。</p>
         <div class="groups" id="copyGroups" role="group" aria-labelledby="copyGroupsTitle" aria-describedby="copyGroupsNote"></div>
       </div>
     </div>
     <div class="output-export">
       <div>
-        <h3>Excel 檔案</h3>
-        <p class="note" id="exportNote">含英文、中文兩列標頭及 34 欄。條碼存成文字，價格存成數字。</p>
+        <h3>存成 Excel 檔</h3>
+        <p class="note" id="exportNote">下載一份整理好的 Excel 檔，方便留存或寄給同事。條碼不會變成亂碼，價格可以直接加總。</p>
       </div>
       <button class="btn output-action" id="btnExport" type="button" aria-describedby="exportNote" disabled>
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
-        匯出 .xlsx
+        下載 Excel 檔
       </button>
     </div>
   </div>
@@ -422,6 +448,7 @@ const FIELD_MAPPING = {
   product_name: 6, // 產品名稱
   spec: 20,        // 產品尺寸/規格
   barcode: 3,      // 國際條碼(單罐)
+  Inv_note: 23,    // 備註
   msrp: 7,         // 建議售價
   list_price: 13,  // 牌價
   cost: 17         // 進貨成本(不含月結/合約扣%)
@@ -450,9 +477,12 @@ const LOCKED_FIELDS = [
 // 需由操作人員自行填寫的欄位（不自動帶入，預覽表格以淡橘底標示）
 const MANUAL_FIELDS = ["tags", "psn"];
 
+// 可一鍵清除整欄的欄位（標頭會出現「清除」按鈕）
+const CLEARABLE_FIELDS = ["Inv_note"];
+
 // 「補全」模式只顯示這些欄位；「檢視」模式顯示全部 34 欄
 const COMPACT_FIELDS = [
-  "origin", "brand", "series", "tags", "sku", "psn", "product_name", "spec", "unit", "barcode"
+  "origin", "brand", "series", "tags", "sku", "psn", "product_name", "spec", "unit", "barcode", "Inv_note"
 ];
 const DEFAULT_COMPACT = true; // 轉換後預設為補全模式
 
@@ -478,7 +508,7 @@ const APP_INFO = {
   created: "2026-12-17",
   updated: "2026-12-17",
   repo: "https://github.com/bruce-yang-422/yijia-quote-to-shopee",
-  privacy: "資料只在瀏覽器本機處理，不會上傳"
+  privacy: "資料只留在你的電腦，不會上傳到網路"
 };
 
 /* ===================================================================== */
@@ -486,6 +516,8 @@ const APP_INFO = {
 let rows = []; // 每列為長度 34 的字串陣列
 let sourceBase = ""; // 來源檔名（不含副檔名），用於匯出檔名
 let compact = DEFAULT_COMPACT;
+let lastResult = { label: "", warnings: [] }; // 最近一次匯入的來源與提醒（供自動儲存與還原）
+const INITIAL_STATUS = "還沒放入報價單。整理好後，這裡會顯示有幾項商品，以及需要留意的地方。";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -495,6 +527,7 @@ const colLetter = (i) => {
   return s;
 };
 const idxOf = (field) => TARGET_HEADERS.indexOf(field);
+const zhName = (i) => TARGET_HEADERS_ZH[i].replace(/\n/g, "");
 const colRange = (from, to) => from === to ? colLetter(from) : `${colLetter(from)}–${colLetter(to)}`;
 
 /* ---------- 解析與清洗層 ---------- */
@@ -523,7 +556,7 @@ function cleanBarcode(v, warn) {
   if (typeof v === "number") return numberToPlain(v);
   let s = cleanText(v).replace(/\s/g, "");
   if (/^\d+(\.\d+)?e\+\d+$/i.test(s)) {
-    warn(`條碼「${s}」是科學記號，後幾碼可能已遺失。請在報價單把該欄設為文字後重新複製。`);
+    warn(`條碼「${s}」變成了「1.23E+12」這種格式，最後幾碼可能不見了。請在報價單把條碼欄改成「文字」格式，再複製一次。`);
     s = numberToPlain(Number(s));
   }
   return s.replace(/\.0+$/, "");
@@ -598,7 +631,7 @@ function convertMatrix(matrix, sourceLabel) {
   const h = findHeaderRow(matrix);
   if (h >= 0) start = h + 1;
   else if (sourceLabel === "paste") start = 0;
-  else { start = HEADER_SKIP_ROWS; warn(`找不到「${HEADER_KEY}」標頭列，已略過前 ${HEADER_SKIP_ROWS} 列。`); }
+  else { start = HEADER_SKIP_ROWS; warn(`報價單裡找不到「${HEADER_KEY}」這個標題，所以先跳過最上面 ${HEADER_SKIP_ROWS} 列。請檢查商品有沒有少。`); }
 
   const result = [];
   for (let r = start; r < matrix.length; r++) {
@@ -607,8 +640,8 @@ function convertMatrix(matrix, sourceLabel) {
     result.push(mapRow(src, warn));
   }
   result.forEach((r) => {
-    if (!r[idxOf("sku")]) warn(`「${r[idxOf("product_name")]}」沒有產品編碼`);
-    if (!r[idxOf("barcode")]) warn(`「${r[idxOf("product_name")]}」沒有國際條碼`);
+    if (!r[idxOf("sku")]) warn(`「${r[idxOf("product_name")]}」沒有填產品編碼`);
+    if (!r[idxOf("barcode")]) warn(`「${r[idxOf("product_name")]}」沒有填條碼`);
   });
   return { result, warnings: [...warnings] };
 }
@@ -621,26 +654,33 @@ function setResult(count, msg, warnings = [], isErr = false) {
   $("status").textContent = msg;
   const ul = $("warnings");
   const list = warnings.slice(0, 20);
-  if (warnings.length > 20) list.push(`另有 ${warnings.length - 20} 則提醒`);
+  if (warnings.length > 20) list.push(`還有 ${warnings.length - 20} 項要留意`);
   ul.innerHTML = list.map((w) => `<li>${esc(w)}</li>`).join("");
   ul.hidden = list.length === 0;
 }
 
 function loadResult({ result, warnings }, label) {
+  if (!result.length) {
+    // 找不到商品列：保留目前的資料與自動儲存，不覆蓋
+    setResult(rows.length, `在「${label}」裡找不到商品。請確認每項商品至少有產品編碼、產品名稱或條碼其中一個。${rows.length ? "原本的資料沒有動。" : ""}`, warnings, true);
+    return;
+  }
   rows = result;
+  copiedOnce = false;
   compact = DEFAULT_COMPACT;
+  lastResult = { label, warnings };
   renderTable();
-  if (rows.length) setResult(rows.length, `來源：${label}`, warnings);
-  else setResult(0, `${label} 裡找不到商品列。每列至少要有產品編碼、產品名稱或條碼其中一項。`, warnings, true);
+  setResult(rows.length, `來自：${label}`, warnings);
+  scheduleSave();
 }
 
 function handleFile(file) {
   if (!file) return;
   if (typeof XLSX === "undefined") {
-    showError("Excel 解析元件載入失敗。請確認網路後重新整理，或改用複製貼上。");
+    showError("目前無法讀取 Excel 檔。請確認有連上網路，再重新整理網頁；或改用「從 Excel 複製貼上」。");
     return;
   }
-  setResult("…", `讀取中：${file.name}。含圖片的大檔案可能要幾秒鐘。`);
+  setResult("…", `正在讀取「${file.name}」，檔案裡有圖片的話可能要等幾秒…`);
   const reader = new FileReader();
   reader.onload = (e) => {
     try {
@@ -648,15 +688,15 @@ function handleFile(file) {
       const sheetName = wb.SheetNames.includes(SOURCE_SHEET_NAME) ? SOURCE_SHEET_NAME : wb.SheetNames[0];
       const matrix = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, raw: true, defval: "", blankrows: true });
       const res = convertMatrix(matrix, "file");
-      if (sheetName !== SOURCE_SHEET_NAME) res.warnings.unshift(`找不到「${SOURCE_SHEET_NAME}」分頁，改讀「${sheetName}」。`);
+      if (sheetName !== SOURCE_SHEET_NAME) res.warnings.unshift(`檔案裡沒有「${SOURCE_SHEET_NAME}」這一頁，所以改讀「${sheetName}」，請確認是不是對的。`);
       sourceBase = file.name.replace(/\.[^.]+$/, "");
       loadResult(res, `${file.name}（${sheetName}）`);
     } catch (err) {
       console.error(err);
-      showError(`讀取失敗：${err.message}`);
+      showError(`檔案打不開，可能不是報價單或檔案已損壞。（${err.message}）`);
     }
   };
-  reader.onerror = () => showError("檔案讀取失敗。");
+  reader.onerror = () => showError("檔案打不開，請再試一次。");
   reader.readAsArrayBuffer(file);
 }
 
@@ -664,9 +704,9 @@ function showError(msg) { setResult(rows.length, msg, [], true); }
 
 $("btnParsePaste").addEventListener("click", () => {
   const text = $("pasteInput").value;
-  if (!text.trim()) { toast("請先貼上報價單內容"); return; }
+  if (!text.trim()) { toast("請先把報價單內容貼進來"); return; }
   sourceBase = "";
-  loadResult(convertMatrix(parseTSV(text), "paste"), "貼上內容");
+  loadResult(convertMatrix(parseTSV(text), "paste"), "貼上的內容");
 });
 
 $("fileInput").addEventListener("change", (e) => { handleFile(e.target.files[0]); e.target.value = ""; });
@@ -676,11 +716,13 @@ const dz = $("dropZone");
 dz.addEventListener("drop", (e) => handleFile(e.dataTransfer.files[0]));
 
 $("btnApplyDefaults").addEventListener("click", () => {
-  if (!rows.length) { toast("還沒有匯入商品"); return; }
+  if (!rows.length) { toast("請先放入報價單"); return; }
   rows.forEach(applyDefaultsToRow);
   renderTable();
-  toast(`已套用到 ${rows.length} 筆商品`);
+  scheduleSave();
+  toast(`已幫 ${rows.length} 項商品填好`);
 });
+["defOrigin", "defBrand", "defSeries"].forEach((id) => $(id).addEventListener("input", () => { if (rows.length) scheduleSave(); }));
 
 /* ---------- 補全／檢視表格 ---------- */
 
@@ -703,16 +745,18 @@ function renderTable() {
   const table = $("preview");
   table.tHead.innerHTML =
     "<tr><th class='ctl' rowspan='2'>#</th>" + TARGET_HEADERS.map((f, i) =>
-      `<th class="${cellClass(f)}"><span class="col">${colLetter(i)}</span>${esc(f)}</th>`).join("") + "</tr>" +
+      `<th class="${cellClass(f)}"><span class="col">${colLetter(i)}</span>${esc(f)}` +
+      (CLEARABLE_FIELDS.includes(f) && rows.length ? `<button type="button" class="col-clear" data-clear="${f}" title="把「${esc(zhName(i))}」這一欄全部清空"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>清除</button>` : "") +
+      `</th>`).join("") + "</tr>" +
     "<tr class='zh'>" + TARGET_HEADERS.map((f, i) =>
       `<th class="${cellClass(f)}">${esc(TARGET_HEADERS_ZH[i] || "").replace(/\n/g, "<br>")}</th>`).join("") + "</tr>";
 
   table.tBodies[0].innerHTML = rows.map((r, ri) =>
-    `<tr><td class="ctl">${ri + 1}<button type="button" title="刪除這一列" aria-label="刪除這一列" data-del="${ri}"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></td>` +
+    `<tr><td class="ctl">${ri + 1}<button type="button" title="刪除這項商品" aria-label="刪除這項商品" data-del="${ri}"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></td>` +
     TARGET_HEADERS.map((f, ci) => {
       // 下拉選單欄：不開放輸入，一律留空，由 Google Sheet 的下拉選單選擇
-      if (DROPDOWN_FIELDS.includes(f)) return `<td class="${cellClass(f)}" title="請在 Google Sheet 用下拉選單選擇"></td>`;
-      if (LOCKED_FIELDS.includes(f)) return `<td class="${cellClass(f)}" title="禁止編輯"></td>`;
+      if (DROPDOWN_FIELDS.includes(f)) return `<td class="${cellClass(f)}" title="這裡不用填，貼到總表後再用選單選"></td>`;
+      if (LOCKED_FIELDS.includes(f)) return `<td class="${cellClass(f)}" title="不用填"></td>`;
       const ph = MANUAL_FIELDS.includes(f) ? ` placeholder="請填寫"` : "";
       return `<td class="${cellClass(f)}"><input data-r="${ri}" data-c="${ci}" value="${esc(r[ci])}"${ph}></td>`;
     }).join("") + "</tr>").join("");
@@ -721,7 +765,7 @@ function renderTable() {
   $("preview").parentElement.hidden = !has;
   $("emptyNote").hidden = has;
   document.querySelectorAll("[data-copy], #copyGroups button, #btnExport").forEach((b) => (b.disabled = !has));
-  $("outputStatus").textContent = has ? `可輸出 ${rows.length} 筆商品` : "匯入報價單後可複製或匯出";
+  $("outputStatus").textContent = has ? `共 ${rows.length} 項商品可以複製` : "放入報價單後就能複製";
   updateCompactUI();
   updateTodo();
 }
@@ -739,27 +783,50 @@ function updateTodo() {
   const missing = MANUAL_FIELDS.reduce((n, f) => n + rows.filter((r) => !r[idxOf(f)]).length, 0);
   el.hidden = false;
   el.classList.toggle("done", missing === 0);
-  el.textContent = missing ? `還有 ${missing} 格待填` : "需人工填寫的欄位都已填完";
+  el.textContent = missing ? `還有 ${missing} 格要填` : "要自己填的都填好了";
   updateFlow();
 }
 
+// 頂部進度：做完的步驟打勾並顯示狀態，第一個還沒做完的步驟亮起來
+let copiedOnce = false; // 這份資料是否已複製或下載過（換新資料時歸零）
 function updateFlow() {
-  let step = "import";
-  if (rows.length) step = compact ? "fill" : "review";
-  document.querySelectorAll("#flow li").forEach((li) => li.classList.toggle("on", li.dataset.step === step));
+  const n = rows.length;
+  const filledAll = (f) => n > 0 && rows.every((r) => r[idxOf(f)]);
+  const missing = MANUAL_FIELDS.reduce((m, f) => m + rows.filter((r) => !r[idxOf(f)]).length, 0);
+  const st = {
+    import:   [n > 0, n ? `${n} 項商品` : "還沒放"],
+    defaults: [filledAll("origin") && filledAll("brand"), !n ? "" : (filledAll("origin") && filledAll("brand") ? "已填好" : "產地、品牌未填")],
+    fill:     [n > 0 && missing === 0, !n ? "" : (missing ? `還有 ${missing} 格` : "都填好了")],
+    copy:     [n > 0 && copiedOnce, copiedOnce ? "已複製" : ""]
+  };
+  let current = null;
+  document.querySelectorAll("#flow li").forEach((li) => {
+    const [done, text] = st[li.dataset.step];
+    if (!done && !current) current = li;
+    li.classList.toggle("done", done);
+    li.querySelector("small").textContent = text;
+    const num = li.querySelector(".n");
+    num.innerHTML = done ? CHECK_ICON : String([...li.parentNode.children].indexOf(li) + 1);
+  });
+  document.querySelectorAll("#flow li").forEach((li) => {
+    li.classList.toggle("on", li === current);
+    if (li === current) li.querySelector("a").setAttribute("aria-current", "step");
+    else li.querySelector("a").removeAttribute("aria-current");
+  });
 }
+const CHECK_ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
 $("lblCompact").textContent = `${COMPACT_FIELDS.length} 欄`;
 $("lblExpand").textContent = `${TARGET_HEADERS.length} 欄`;
-$("btnCompact").addEventListener("click", () => { compact = true; updateCompactUI(); });
-$("btnExpand").addEventListener("click", () => { compact = false; updateCompactUI(); });
+$("btnCompact").addEventListener("click", () => { compact = true; updateCompactUI(); if (rows.length) scheduleSave(); });
+$("btnExpand").addEventListener("click", () => { compact = false; updateCompactUI(); if (rows.length) scheduleSave(); });
 
 const previewSection = $("previewSection");
 const previewWidthButton = $("btnPreviewWidth");
 function setPreviewWide(wide) {
   previewSection.toggleAttribute("data-wide", wide);
   previewWidthButton.setAttribute("aria-pressed", String(wide));
-  previewWidthButton.title = wide ? "還原標準寬度" : "展開至視窗寬度";
+  previewWidthButton.title = wide ? "表格恢復原本大小" : "把表格放大到整個畫面寬";
 }
 try { setPreviewWide(localStorage.getItem("quotePreviewWide") === "true"); } catch {}
 previewWidthButton.addEventListener("click", () => {
@@ -772,16 +839,30 @@ $("preview").addEventListener("input", (e) => {
   const t = e.target;
   if (t.tagName !== "INPUT") return;
   rows[+t.dataset.r][+t.dataset.c] = cleanText(t.value);
-  if (MANUAL_FIELDS.includes(TARGET_HEADERS[+t.dataset.c])) updateTodo();
+  updateTodo();
+  scheduleSave();
 });
 
 $("preview").addEventListener("click", (e) => {
+  const clr = e.target.closest("[data-clear]");
+  if (clr) {
+    const f = clr.dataset.clear, ci = idxOf(f);
+    const filled = rows.filter((r) => r[ci]).length;
+    if (!filled) { toast("這一欄本來就是空的"); return; }
+    if (!confirm(`確定要把「${zhName(ci)}」這一欄清空嗎？\n共有 ${filled} 項商品填了內容，清掉後無法復原。`)) return;
+    rows.forEach((r) => { r[ci] = ""; });
+    renderTable();
+    scheduleSave();
+    toast(`已清空「${zhName(ci)}」`);
+    return;
+  }
   const b = e.target.closest("[data-del]");
   if (!b) return;
   const d = b.dataset.del;
   rows.splice(+d, 1);
   renderTable();
   $("countBig").textContent = rows.length;
+  scheduleSave();
 });
 
 /* ---------- 輸出層 ---------- */
@@ -799,15 +880,16 @@ async function copyText(text, msg) {
     document.body.appendChild(ta); ta.select();
     const ok = document.execCommand("copy");
     ta.remove();
-    if (!ok) { toast("複製失敗，請改用 Chrome 或 Edge"); return; }
+    if (!ok) { toast("複製沒有成功，請改用 Chrome 或 Edge 瀏覽器"); return; }
   }
-  document.querySelectorAll("#flow li").forEach((li) => li.classList.toggle("on", li.dataset.step === "copy"));
+  copiedOnce = true;
+  updateFlow();
   toast(msg);
 }
 
 document.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", () => {
   copyText(toTSV(0, TARGET_HEADERS.length - 1),
-    `已複製 ${rows.length} 筆 × ${TARGET_HEADERS.length} 欄，請貼在 A 欄`);
+    `已複製 ${rows.length} 項商品，請到總表點 A 欄的格子貼上`);
 }));
 
 $("copyGroups").innerHTML = COPY_GROUPS.map((g, i) => {
@@ -821,14 +903,14 @@ $("copyGroups").addEventListener("click", (e) => {
   if (!b || b.disabled) return;
   const g = COPY_GROUPS[+b.dataset.g];
   const from = idxOf(g.from), to = idxOf(g.to);
-  copyText(toTSV(from, to), `已複製 ${rows.length} 筆（${colRange(from, to)}），請貼在 ${colLetter(from)} 欄`);
+  copyText(toTSV(from, to), `已複製 ${rows.length} 項商品，請到總表點 ${colLetter(from)} 欄的格子貼上`);
 });
 
 /* ---------- 匯出 xlsx ---------- */
 
 function exportXlsx() {
   if (!rows.length) return;
-  if (typeof XLSX === "undefined") { toast("Excel 元件載入失敗，請確認網路後重新整理"); return; }
+  if (typeof XLSX === "undefined") { toast("目前無法產生 Excel 檔，請確認有連上網路後重新整理網頁"); return; }
   const toCell = (v, f) => {
     if (v === "") return null;
     if (NUMERIC_FIELDS.includes(f) && v !== "" && !isNaN(Number(v))) return Number(v);
@@ -853,8 +935,10 @@ function exportXlsx() {
   const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
   const name = `蝦皮總表_整理${sourceBase ? "_" + sourceBase : ""}_${ymd}.xlsx`.replace(/[\\/:*?"<>|]/g, "_");
   XLSX.writeFile(wb, name);
+  copiedOnce = true;
+  updateFlow();
   const missing = MANUAL_FIELDS.reduce((n, f) => n + rows.filter((r) => !r[idxOf(f)]).length, 0);
-  toast(missing ? `已匯出 ${rows.length} 筆，但還有 ${missing} 格未填` : `已匯出 ${rows.length} 筆`);
+  toast(missing ? `已下載 ${rows.length} 項商品，但還有 ${missing} 格沒填` : `已下載 ${rows.length} 項商品`);
 }
 
 $("btnExport").addEventListener("click", exportXlsx);
@@ -872,14 +956,14 @@ const root = document.documentElement;
 const mq = matchMedia("(prefers-color-scheme: dark)");
 // 主題：auto（跟隨系統）→ light → dark 循環切換
 const THEME_MODES = ["auto", "light", "dark"];
-const THEME_LABEL = { auto: "自動（跟隨系統）", light: "亮色", dark: "暗色" };
+const THEME_LABEL = { auto: "自動（跟著電腦設定）", light: "淺色", dark: "深色" };
 function applyTheme(mode) {
   if (!THEME_MODES.includes(mode)) mode = "auto";
   if (mode === "auto") delete root.dataset.theme; else root.dataset.theme = mode;
   root.classList.toggle("is-dark", mode === "auto" ? mq.matches : mode === "dark");
   const btn = $("btnTheme");
   btn.dataset.mode = mode;
-  btn.title = `主題：${THEME_LABEL[mode]}（點擊切換）`;
+  btn.title = `畫面顏色：${THEME_LABEL[mode]}（點一下切換）`;
   btn.setAttribute("aria-label", btn.title);
 }
 let savedTheme = null;
@@ -891,7 +975,7 @@ $("btnTheme").addEventListener("click", () => {
   const next = THEME_MODES[(THEME_MODES.indexOf(cur) + 1) % THEME_MODES.length];
   applyTheme(next);
   try { localStorage.setItem("quoteTheme", next); } catch {}
-  toast(`主題：${THEME_LABEL[next]}`);
+  toast(`畫面顏色：${THEME_LABEL[next]}`);
 });
 
 // 頁尾工具資訊
@@ -900,11 +984,114 @@ $("infoList").innerHTML = [
   ["作者", esc(APP_INFO.author)],
   ["建立日期", `<time datetime="${esc(APP_INFO.created)}">${esc(APP_INFO.created)}</time>`],
   ["最後更新", `<time datetime="${esc(APP_INFO.updated)}">${esc(APP_INFO.updated)}</time>`],
-  ["原始碼", `<a href="${esc(APP_INFO.repo)}" target="_blank" rel="noopener">GitHub</a>`],
+  ["程式碼", `<a href="${esc(APP_INFO.repo)}" target="_blank" rel="noopener">GitHub</a>`],
   ["隱私", esc(APP_INFO.privacy)]
 ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 
+/* ---------- 自動儲存（IndexedDB，僅存在這台電腦的瀏覽器） ---------- */
+
+const STORE_DB = "yijia-quote-tool";
+const STORE_NAME = "state";
+const STORE_KEY = "current";
+const STATE_VERSION = 1;
+
+function idbOpen() {
+  return new Promise((res, rej) => {
+    const q = indexedDB.open(STORE_DB, 1);
+    q.onupgradeneeded = () => q.result.createObjectStore(STORE_NAME);
+    q.onsuccess = () => res(q.result);
+    q.onerror = () => rej(q.error);
+  });
+}
+async function idbRun(mode, fn) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE_NAME, mode);
+    const q = fn(tx.objectStore(STORE_NAME));
+    tx.oncomplete = () => { db.close(); res(q.result); };
+    tx.onerror = () => { db.close(); rej(tx.error); };
+  });
+}
+const dbGet = () => idbRun("readonly", (st) => st.get(STORE_KEY));
+const dbPut = (v) => idbRun("readwrite", (st) => st.put(v, STORE_KEY));
+const dbDel = () => idbRun("readwrite", (st) => st.delete(STORE_KEY));
+
+const fmtTime = (t) => new Date(t).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false });
+const fmtDateTime = (t) => new Date(t).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+
+function setSaveState(msg, isErr = false) {
+  const el = $("saveState");
+  el.hidden = !msg;
+  el.textContent = msg || "";
+  el.classList.toggle("err", isErr);
+}
+
+let saveTimer;
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  setSaveState("存檔中…");
+  saveTimer = setTimeout(saveNow, 400);
+}
+async function saveNow() {
+  const state = {
+    v: STATE_VERSION,
+    savedAt: Date.now(),
+    rows,
+    sourceBase,
+    label: lastResult.label,
+    warnings: lastResult.warnings,
+    compact,
+    defaults: { origin: $("defOrigin").value, brand: $("defBrand").value, series: $("defSeries").value }
+  };
+  try {
+    await dbPut(state);
+    setSaveState(`已自動存好 ${fmtTime(state.savedAt)}`);
+  } catch (err) {
+    console.error(err);
+    setSaveState("沒辦法自動存檔，關掉網頁前請先複製或下載", true);
+  }
+}
+// 關閉或切換分頁前，立刻寫入尚未儲存的變更
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden" && saveTimer) { clearTimeout(saveTimer); saveTimer = null; if (rows.length) saveNow(); }
+});
+
+async function restoreState() {
+  let st;
+  try { st = await dbGet(); } catch { return; }
+  if (!st || st.v !== STATE_VERSION || !Array.isArray(st.rows) || !st.rows.length) return;
+  if (rows.length) return; // 還原前使用者已匯入新資料，以新資料為準
+  rows = st.rows.map((r) => TARGET_HEADERS.map((_, i) => (r[i] == null ? "" : String(r[i]))));
+  sourceBase = st.sourceBase || "";
+  lastResult = { label: st.label || "", warnings: Array.isArray(st.warnings) ? st.warnings : [] };
+  compact = typeof st.compact === "boolean" ? st.compact : DEFAULT_COMPACT;
+  $("defOrigin").value = st.defaults?.origin || "";
+  $("defBrand").value = st.defaults?.brand || "";
+  $("defSeries").value = st.defaults?.series || "";
+  renderTable();
+  setResult(rows.length, `來自：${lastResult.label || "上次的資料"}（已接續 ${fmtDateTime(st.savedAt)} 的進度）`, lastResult.warnings);
+  setSaveState(`已接續 ${fmtDateTime(st.savedAt)} 的進度`);
+  toast("已幫你接續上次的進度");
+}
+
+$("btnReset").addEventListener("click", async () => {
+  if (!confirm("確定要全部清除，從頭開始嗎？\n表格、共同資料和自動存好的進度都會刪掉，無法復原。")) return;
+  clearTimeout(saveTimer); saveTimer = null;
+  rows = [];
+  copiedOnce = false;
+  sourceBase = "";
+  lastResult = { label: "", warnings: [] };
+  compact = DEFAULT_COMPACT;
+  ["defOrigin", "defBrand", "defSeries", "pasteInput"].forEach((id) => { $(id).value = ""; });
+  renderTable();
+  setResult(0, INITIAL_STATUS);
+  setSaveState("");
+  try { await dbDel(); } catch (err) { console.error(err); }
+  toast("已全部清除，可以放入新的報價單了");
+});
+
 renderTable();
+restoreState();
 
 // 供測試用
 window.__quoteTool = { convertMatrix, parseTSV, exportXlsx, setRows: (r) => { rows = r; } };
