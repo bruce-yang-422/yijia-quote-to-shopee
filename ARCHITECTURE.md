@@ -176,7 +176,7 @@
 | 欄位顯示 | `compact` 控制「填寫」或「檢查」。每次成功匯入後依 `DEFAULT_COMPACT` 回到預設模式 |
 | 預覽寬度 | `setPreviewWide()` 切換預覽區的 `data-wide` 與按鈕狀態。標準版面上限為 `1240px`，放大時解除上限，表格超出可用寬度時可水平捲動。`localStorage` 以 `quotePreviewWide` 保存選擇 |
 | 輸出版面 | 整列與部分複製在寬螢幕並排，視窗寬度 `800px` 以下改為上下排列。「存成 Excel 檔」區在兩種版面中均位於複製按鈕下方 |
-| 主題 | 頁首按鈕依自動（跟著電腦設定）、淺色、深色循環。`localStorage` 以 `quoteTheme` 保存選擇，自動模式會隨作業系統主題更新 |
+| 主題 | 頁首右上角按鈕依自動（跟著電腦設定）、淺色、深色循環。`localStorage` 以 `quoteTheme` 保存選擇，自動模式會隨作業系統主題更新 |
 
 ### 集中設定區塊（`index.html` 內 `<script>` 開頭）
 

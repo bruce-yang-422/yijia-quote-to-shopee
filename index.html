@@ -56,25 +56,11 @@
 
   /* 頁首 */
   header.band { background: var(--bg); border-bottom: 1px solid var(--line); padding-block: 20px; }
-  header .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px; }
+  header .wrap { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
   .brand { display: flex; align-items: center; gap: 16px; }
   .mark { width: 56px; height: 56px; flex: none; }
   header p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
   .head-right { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-  .flow { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--muted); }
-  .flow a { display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 6px; border: 1px solid var(--line); border-radius: 99px; color: inherit; text-decoration: none; line-height: 1.2; }
-  .flow a:hover { border-color: var(--brand); color: var(--ink); }
-  .flow a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-  .flow .n { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--soft); font-size: 13px; font-weight: 700; }
-  .flow .n .ico { width: 14px; height: 14px; stroke-width: 3; }
-  .flow .t { display: flex; flex-direction: column; }
-  .flow small { font-size: 12px; font-weight: 400; color: var(--muted); }
-  .flow small:empty { display: none; }
-  .flow li.done .n { background: var(--btn); color: var(--btn-on); }
-  .flow li.on a { background: var(--tint); color: var(--tint-ink); border-color: var(--brand); font-weight: 600; }
-  .flow li.on .n { background: var(--btn); color: var(--btn-on); }
-  .flow li.on small { color: var(--tint-ink); }
-  section[id], #previewSection { scroll-margin-top: 12px; }
   .theme { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
   .theme:hover { border-color: var(--ink); }
   .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
@@ -262,14 +248,6 @@
       </div>
     </div>
     <div class="head-right">
-      <nav aria-label="進度">
-        <ol class="flow" id="flow">
-          <li data-step="import"><a href="#secImport"><span class="n">1</span><span class="t">放入報價單<small></small></span></a></li>
-          <li data-step="defaults"><a href="#secDefaults"><span class="n">2</span><span class="t">共同資料<small></small></span></a></li>
-          <li data-step="fill"><a href="#previewSection"><span class="n">3</span><span class="t">填寫檢查<small></small></span></a></li>
-          <li data-step="copy"><a href="#secOutput"><span class="n">4</span><span class="t">貼到總表<small></small></span></a></li>
-        </ol>
-      </nav>
       <button id="btnTheme" class="theme" type="button" data-mode="auto" title="畫面顏色：自動" aria-label="畫面顏色：自動">
         <!-- 圖示：Lucide (ISC License) monitor / sun / moon -->
         <svg class="ico i-auto" viewBox="0 0 24 24" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
@@ -666,7 +644,6 @@ function loadResult({ result, warnings }, label) {
     return;
   }
   rows = result;
-  copiedOnce = false;
   compact = DEFAULT_COMPACT;
   lastResult = { label, warnings };
   renderTable();
@@ -774,7 +751,6 @@ function updateCompactUI() {
   $("preview").classList.toggle("compact", compact);
   $("btnCompact").setAttribute("aria-pressed", compact);
   $("btnExpand").setAttribute("aria-pressed", !compact);
-  updateFlow();
 }
 
 function updateTodo() {
@@ -784,37 +760,8 @@ function updateTodo() {
   el.hidden = false;
   el.classList.toggle("done", missing === 0);
   el.textContent = missing ? `還有 ${missing} 格要填` : "要自己填的都填好了";
-  updateFlow();
 }
 
-// 頂部進度：做完的步驟打勾並顯示狀態，第一個還沒做完的步驟亮起來
-let copiedOnce = false; // 這份資料是否已複製或下載過（換新資料時歸零）
-function updateFlow() {
-  const n = rows.length;
-  const filledAll = (f) => n > 0 && rows.every((r) => r[idxOf(f)]);
-  const missing = MANUAL_FIELDS.reduce((m, f) => m + rows.filter((r) => !r[idxOf(f)]).length, 0);
-  const st = {
-    import:   [n > 0, n ? `${n} 項商品` : "還沒放"],
-    defaults: [filledAll("origin") && filledAll("brand"), !n ? "" : (filledAll("origin") && filledAll("brand") ? "已填好" : "產地、品牌未填")],
-    fill:     [n > 0 && missing === 0, !n ? "" : (missing ? `還有 ${missing} 格` : "都填好了")],
-    copy:     [n > 0 && copiedOnce, copiedOnce ? "已複製" : ""]
-  };
-  let current = null;
-  document.querySelectorAll("#flow li").forEach((li) => {
-    const [done, text] = st[li.dataset.step];
-    if (!done && !current) current = li;
-    li.classList.toggle("done", done);
-    li.querySelector("small").textContent = text;
-    const num = li.querySelector(".n");
-    num.innerHTML = done ? CHECK_ICON : String([...li.parentNode.children].indexOf(li) + 1);
-  });
-  document.querySelectorAll("#flow li").forEach((li) => {
-    li.classList.toggle("on", li === current);
-    if (li === current) li.querySelector("a").setAttribute("aria-current", "step");
-    else li.querySelector("a").removeAttribute("aria-current");
-  });
-}
-const CHECK_ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
 $("lblCompact").textContent = `${COMPACT_FIELDS.length} 欄`;
 $("lblExpand").textContent = `${TARGET_HEADERS.length} 欄`;
@@ -882,8 +829,6 @@ async function copyText(text, msg) {
     ta.remove();
     if (!ok) { toast("複製沒有成功，請改用 Chrome 或 Edge 瀏覽器"); return; }
   }
-  copiedOnce = true;
-  updateFlow();
   toast(msg);
 }
 
@@ -935,8 +880,6 @@ function exportXlsx() {
   const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
   const name = `蝦皮總表_整理${sourceBase ? "_" + sourceBase : ""}_${ymd}.xlsx`.replace(/[\\/:*?"<>|]/g, "_");
   XLSX.writeFile(wb, name);
-  copiedOnce = true;
-  updateFlow();
   const missing = MANUAL_FIELDS.reduce((n, f) => n + rows.filter((r) => !r[idxOf(f)]).length, 0);
   toast(missing ? `已下載 ${rows.length} 項商品，但還有 ${missing} 格沒填` : `已下載 ${rows.length} 項商品`);
 }
@@ -1078,7 +1021,6 @@ $("btnReset").addEventListener("click", async () => {
   if (!confirm("確定要全部清除，從頭開始嗎？\n表格、共同資料和自動存好的進度都會刪掉，無法復原。")) return;
   clearTimeout(saveTimer); saveTimer = null;
   rows = [];
-  copiedOnce = false;
   sourceBase = "";
   lastResult = { label: "", warnings: [] };
   compact = DEFAULT_COMPACT;
