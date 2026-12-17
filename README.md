@@ -148,9 +148,10 @@ flowchart TD
 ## 更新與發佈
 
 1. 用瀏覽器開啟 `index.html`，確認自動、淺色和深色主題，以及標準和放大模式下的表格與輸出版面。
-2. 確認貼上 Google Sheet 的欄位位置與數值正確，匯出的 xlsx 也能正常開啟。
-3. 發佈工具新版時，更新 `APP_INFO.version` 和 `APP_INFO.updated`，再提交並推送到 `main`。
-4. 若透過 GitHub Pages 發佈，請同事重新整理網頁（`F5` / `Ctrl+R`）即可取得最新版本。
+2. 確認編輯後關掉網頁再開會接續進度，按「全部清除」後再開是空白的。
+3. 確認貼上 Google Sheet 的欄位位置與數值正確，匯出的 xlsx 也能正常開啟。
+4. 發佈工具新版時，更新 `APP_INFO.version` 和 `APP_INFO.updated`，再提交並推送到 `main`。
+5. 若透過 GitHub Pages 發佈，請同事重新整理網頁（`F5` / `Ctrl+R`）即可取得最新版本。
 
 ## 取得協助
 
